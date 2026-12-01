@@ -730,9 +730,36 @@ body{overflow-x:clip}
 #app{pointer-events:none}
 #app>*{pointer-events:auto}
 #app>.scene-gap{pointer-events:none}
-.sc-say{position:absolute;right:0;top:2px;max-width:152px;padding:7px 13px;border:1.8px solid #3B3129;border-radius:20px 20px 4px 20px;background:#FFFDF6;color:#3B3129;font:800 13px/1.45 Tajawal,sans-serif;text-align:center;pointer-events:auto;cursor:pointer}
-.sc-say.swap{animation:tipIn .4s ease}
-#app:has(.wel)~*,.scene-gap+*{position:relative}
+/* full-screen scene: it stays put behind the cards and drifts gently with the scroll */
+#scene{position:fixed;inset:0 0 auto;height:100vh;height:100lvh;background:var(--sc-ground)}
+#scene.low{height:100vh;height:100lvh}
+#scene .sc-view{position:absolute;inset:0;transform:translateY(calc(var(--sy,0) * -.28px));will-change:transform}
+#scene .sc-view>svg{position:absolute;bottom:auto;top:calc(10px + env(safe-area-inset-top));left:50%;width:480px;height:340px;margin-left:-240px;overflow:visible}
+#scene.low .sc-view>svg{top:calc(-78px + env(safe-area-inset-top))}
+#scene .soft .o,#scene .soft .l{stroke:var(--sc-line);stroke-width:1.4}
+#scene .drop{animation-duration:calc(var(--d,1s) * 2.4);opacity:.4!important}
+#scene .flake{animation-duration:calc(var(--d,8s) * 2.2)}
+@keyframes scDrop{from{transform:translate(0,-80px)}to{transform:translate(-150px,1000px)}}
+@keyframes scFlake{from{transform:translate(0,-40px)}50%{transform:translate(22px,480px)}to{transform:translate(-8px,1000px)}}
+.stops .sec,.bag-fold{background:var(--card);border-radius:24px;box-shadow:var(--shadow)}
+.stops .sec{display:inline-flex;align-items:center;padding:6px 16px 6px 12px;border-radius:999px}
+/* pigeon on the tips card */
+.tip-wrap{position:relative;margin-top:12px}
+.tip-bird{position:absolute;left:10px;top:-65px;width:80px;height:67px;overflow:visible;cursor:pointer;z-index:2;stroke:#3B3129;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+html[data-theme=dark] .tip-bird{filter:brightness(.92)}
+.tip-tail{position:absolute;left:84px;top:-18px;width:28px;height:21px;z-index:1;fill:var(--peach);pointer-events:none;transition:fill .5s}
+.tipbox.k-phrase+.tip-tail{fill:var(--mint)}.tipbox.k-fact+.tip-tail{fill:var(--sky)}.tipbox.k-quote+.tip-tail,.tipbox.k-live+.tip-tail{fill:var(--card)}
+.tipbox.k-live{background:var(--card)}
+.tb-live{font-size:17px}
+.tb-head{padding-inline-end:0}
+.tb-hop{transform-box:fill-box;transform-origin:50% 100%;animation:tbBreath 3.4s ease-in-out infinite}
+.tip-wrap.talk .tb-hop{animation:tbHop .45s ease 2,tbBreath 3.4s ease-in-out 1s infinite}
+.tip-wrap.talk .beak-dn{animation:tbBeak .22s ease-in-out 7}
+.beak-dn{transform-box:fill-box;transform-origin:0 0}
+@keyframes tbBreath{50%{transform:scaleY(1.025)}}
+@keyframes tbHop{40%{transform:translateY(-7px) rotate(3deg)}}
+@keyframes tbBeak{50%{transform:rotate(26deg)}}
+@media (prefers-reduced-motion:reduce){.tip-wrap *{animation:none!important}}
 /* words that sit straight on the sky */
 html[data-sky=night] .head-hi,html[data-sky=night] .head-name,html[data-sky=night] .page-title{color:#FFF8E4}
 html[data-sky]:not([data-sky=night]) .head-hi,html[data-sky]:not([data-sky=night]) .head-name,html[data-sky]:not([data-sky=night]) .page-title{color:#2B3A1B}
@@ -1502,27 +1529,44 @@ const TIP_MS = 7000;
 function tipList(){
   const all = COUNTRY.tips || [];
   const c = todayCity();
-  return c ? [...all.filter(t => t.city === c.name), ...all.filter(t => t.city !== c.name)] : all;
+  const tips = c ? [...all.filter(t => t.city === c.name), ...all.filter(t => t.city !== c.name)] : all;
+  /* every third line is about her own trip: countdown, weather, money, bag */
+  const live = scLines(); let n = 0;
+  return tips.flatMap((t, i) => i % 2 === 0 ? [t] : [t, {k: 'live', html: live[n++ % live.length]}]);
 }
 function tipInner(t){
+  if (t.k === 'live') return `<div class="tb-head"><span class="tb-ic">${ic('plane')}</span><span>عن رحلتك</span></div><p class="tb-text tb-live">${t.html}</p>`;
   if (t.k === 'phrase') return `<div class="tb-head"><span class="tb-ic">${ic('chat')}</span><span>قولي «${esc(t.ar)}» بالإيطالي</span></div>
     <p class="tb-phrase"><b dir="ltr" lang="it">${esc(t.it)}</b><span>تنطق: ${esc(t.say)}</span></p>`;
   const label = t.k === 'quote' ? 'عبارة سفر' : t.k === 'fact' ? (t.city ? `تعرفين؟ عن ${esc(t.city)}` : 'تعرفين؟') : (t.city ? `نصيحة من ${esc(t.city)}` : 'نصيحة سفر');
   const icn = t.k === 'quote' ? 'sparkle' : t.k === 'fact' ? 'compass' : (t.icon || 'compass');
   return `<div class="tb-head"><span class="tb-ic">${ic(icn)}</span><span>${label}</span></div><p class="tb-text${t.k === 'quote' ? ' tb-quote' : ''}">${esc(t.text)}</p>`;
 }
+/* the piazza pigeon stands on the card and says what's written in it */
+function birdHTML(){
+  const w = scState().season === 'winter';
+  return `<svg class="tip-bird" data-act="tipNext" viewBox="0 0 86 72" aria-hidden="true"><g class="tb-hop">
+    <path d="M36 70v-12M47 70v-12M31 70h10M42 70h10" stroke="#C5623C" fill="none"/>
+    <path d="M4 48c14 3 13-16 28-23C33 12 37 3 48 2c12 0 17 10 13 21 8 18-2 37-23 37C24 60 13 56 4 48z" fill="#AEB9C8"/>
+    <path d="M16 46c8-15 25-18 33-10-4 13-18 18-33 10z" fill="#8794AA"/><path d="M24 47c6-2 11-5 14-9" fill="none"/>
+    ${w ? '<path d="M33 22c9 6 20 6 28 1l2 8c-10 6-22 5-32-1zM36 30l-7 15 9 3 5-15z" fill="#B5482C"/>' : '<path d="M47 27l9 5 9-5v12l-9-5-9 5z" fill="#4E8A5A"/>'}
+    <g class="tb-head2"><path class="beak-up" d="M60 11l13 4-13 2z" fill="#E8B84A"/><path class="beak-dn" d="M60 17l10 0-10 4z" fill="#D99A2E"/><circle cx="52" cy="13" r="2.6" fill="#3B3129" stroke="none"/><path d="M45 20c3 2 5 2 7 1" fill="none" stroke="#E4899B"/></g>
+  </g></svg>`;
+}
 function tipBoxHTML(){
   const L = tipList(); if (!L.length) return '';
   const t = L[tipPos % L.length];
-  return `<section class="tipbox k-${t.k}" id="tipBox" data-act="tipNext" role="button" tabindex="0" aria-label="نصيحة، اضغطي للي بعدها" aria-live="polite">
-    <div class="tb-body">${tipInner(t)}</div>
-    <span class="tb-next" aria-hidden="true">${ic('refresh')}</span>
-  </section>`;
+  return `<div class="tip-wrap" id="tipWrap">
+    <section class="tipbox k-${t.k}" id="tipBox" data-act="tipNext" role="button" tabindex="0" aria-label="سوالف الحمامة، اضغطي للي بعدها" aria-live="polite"><div class="tb-body">${tipInner(t)}</div></section>
+    <svg class="tip-tail" viewBox="0 0 30 22" aria-hidden="true"><path d="M8 22C8 13 6 7 1 2c9 2 19 9 23 20z"/></svg>
+    ${birdHTML()}
+  </div>`;
 }
 function showTip(step = 1){
   const box = document.getElementById('tipBox'); const L = tipList(); if (!box || !L.length) return;
   tipPos += step; const t = L[tipPos % L.length];
   box.className = 'tipbox k-' + t.k;
+  const bw = document.getElementById('tipWrap'); if (bw) { bw.classList.remove('talk'); void bw.offsetWidth; bw.classList.add('talk'); }
   box.querySelector('.tb-body').innerHTML = tipInner(t);
   box.classList.remove('swap'); void box.offsetWidth; box.classList.add('swap');
   startTipTimer();
@@ -1987,7 +2031,7 @@ const SC_SEASON = {
 const SC_SKY = {day:['#8FC6E4','#D6ECF1'], dawn:['#B7CFE4','#FBD9BE'], dusk:['#E7A48C','#FBDDA6'], gray:['#AEBFCB','#DDE4E5'], night:['#1C2C52','#45598A']};
 const SC_NIGHT = {ground:'#14182A', near:'#2F4252', mid:'#3B4F66', far:'#374a6b', tree:'#24413F', tree2:'#31524A', mount:'#51668F'};
 const scForce = (new URLSearchParams(location.search).get('scene') || '').split(',').filter(Boolean);
-let scKey = '', scLine = 0;
+let scKey = '';
 function scCity(){
   if (tab === 'route') return plan.cities.find(c => c.id === routeCity) || plan.cities[0];
   return hereCity() || plan.cities[0];
@@ -2042,28 +2086,37 @@ function scDraw(st){
   const near = `<path class="o" fill="${c.near}" d="M-900 360V296c200-18 330 8 520-2s260-18 420-10 250 14 380 4 250-12 420 2 300 0 420 6v64z"/><path fill="${c.ground}" d="M-900 360V324c220-10 380 8 560 0s300-8 460-4 260 10 420 2 300-6 460 4 260-2 360 2v42z"/>`;
   const trees = [[-250,262,1],[-222,268,.8],[18,262,.95],[38,268,.75],[62,264,.6],[412,268,.95],[440,272,.8],[640,268,1],[668,264,.8]].map(([x, y, s], i) => scCypress(x, y, s, i % 2 ? c.tree2 : c.tree, snowy)).join('');
   let land = '';
-  if (SC_LAND[st.place]) land = `<g class="tap" data-sc="land"><g class="in"><g transform="translate(${hi ? 220 : 172} 262) scale(.88)">${SC_LAND[st.place](n)}</g></g></g>${st.place === 'rome' ? scPine(94, 272, .95, c.tree) + scPine(388, 274, .8, c.tree2) : ''}`;
+  if (SC_LAND[st.place]) land = `<g class="tap" data-sc="land"><g class="in"><g transform="translate(214 262) scale(.92)">${SC_LAND[st.place](n)}</g></g></g>${st.place === 'rome' ? scPine(94, 272, .95, c.tree) + scPine(388, 274, .8, c.tree2) : ''}`;
   else if (st.place === 'hills') land = scHouse(204, 256, .85, n ? '#8A7C86' : '#F3D7A6', '#C5623C', n) + scCypress(194, 258, .6, c.tree, snowy) + scCypress(272, 258, .7, c.tree2, snowy);
   else if (st.place === 'balloon') land = scHouse(94, 258, .7, n ? '#8A7C86' : '#F0C88A', '#C5623C', n);
   const balloon = st.place !== 'balloon' ? '' : `<g class="tap" data-sc="hop"><g class="in"><g transform="translate(-28 0)"><g class="bob"><path class="o" fill="#F8F1DF" d="M240 108c-38 0-50 34-38 58 8 16 22 28 28 34h20c6-6 20-18 28-34 12-24 0-58-38-58z"/><path class="o" fill="#4E8A5A" d="M240 108c-38 0-50 34-38 58 8 16 22 28 28 34h4c-14-24-20-74 6-92z"/><path class="o" fill="#CE5B43" d="M240 108c38 0 50 34 38 58-8 16-22 28-28 34h-4c14-24 20-74-6-92z"/><path class="l" d="M231 200l3 14M249 200l-3 14"/><path class="o" fill="#B88752" d="M231 214h18l-2 15h-14z"/></g></g></g></g>`;
   let base = mount + far;
   if (st.place === 'coast') base = `<path class="o" fill="${n ? '#2C4470' : '#9BB8CC'}" d="M-900 260V216l130-36 120 40 160-30 130 34 170-44 140 20 60 16 80-30 90-26 80 40 180-24 150 34 200-20 200 30v80z"/><path class="o" fill="${n ? '#24477A' : dull ? '#7FA3B3' : '#5CB3CB'}" d="M-900 236H1300v70H-900z"/>${[[60,252],[150,266],[300,250],[380,270],[-80,258],[560,262]].map(([x, y]) => `<path class="l" style="stroke:#fff" d="M${x} ${y}c8-4 12 4 20 0s12 4 18 0"/>`).join('')}<g class="tap" data-sc="hop"><g class="in"><g class="bob"><path class="o" fill="#FFFDF6" d="M270 250l0-44-30 40zM274 246v-34l22 34z"/><path class="o" fill="#C5623C" d="M232 250h72l-12 13h-48z"/></g></g></g>${[[18,[0,14,28,44],40]].map(() => ['#F0C88A','#DD8B62','#F6E3C0','#E7A0A0','#EFD06E'].map((f, i) => `<path class="o" fill="${n ? '#6A6488' : f}" d="M${8 + i * 26} 262v-${[34,52,42,60,36][i]}h26v${[34,52,42,60,36][i]}z"/><path class="o" fill="${n ? '#FFD874' : '#5F8A86'}" d="M${17 + i * 26} ${262 - [24,40,30,46,24][i]}h8v9h-8z"/>`).join('')).join('')}`;
   const midPart = st.place === 'coast' ? '' : P(.05, mid + vines);
+  /* calm lower fields: tones drift from the meadow to the pale ground, lines stay faint */
+  const mix = (a, b, t) => '#' + [1, 3, 5].map(k => Math.round(parseInt(a.substr(k, 2), 16) * (1 - t) + parseInt(b.substr(k, 2), 16) * t).toString(16).padStart(2, '0')).join('');
+  const soft = t => mix(c.near, c.ground, t);
+  const F = [[352, .5], [448, .68], [560, .58], [678, .76], [800, .62], [930, .8], [1080, .7], [1240, .84]];
+  const wave = (y, k) => `M-1600 1900V${y}` + Array.from({length: 16}, (_, i) => `q60 ${(i + k) % 2 ? 26 : -26} 120 0t120 0`).join('') + 'V1900z';
+  const bush = (x, y, k) => `<path class="o" fill="${mix(c.tree2, c.ground, .62)}" d="M${x - 18 * k} ${y}c-6-${14 * k} ${8 * k}-${20 * k} ${14 * k}-${15 * k} ${4 * k}-${12 * k} ${20 * k}-${10 * k} ${20 * k} ${2 * k} ${10 * k}-2 ${14 * k} ${8 * k} ${8 * k} ${14 * k}z"/>`;
+  const tall = (x, y, k) => `<g opacity=".5">${scCypress(x, y, k, mix(c.tree, c.ground, .4), snowy)}</g>`;
+  const lower = `<g class="soft">${F.map(([y, t], i) => `<path class="o" style="stroke-opacity:.35" fill="${soft(t)}" d="${wave(y, i)}"/>${st.season === 'winter' && !n ? '' : `<g opacity=".28">${[0, 1, 2, 3].map(j => `<path class="l" stroke-dasharray="2 8" d="M${(i % 2 ? 60 : 300) + j * 26} ${y + 88}q${i % 2 ? 14 : -14}-34 ${i % 2 ? 46 : -46}-58"/>`).join('')}</g>`}`).join('')}
+    <path fill="${soft(.92)}" d="M214 352c44 34-64 62-30 108s112 40 88 104-128 58-104 128 128 56 112 130-120 70-100 140 120 80 108 150-60 80-70 160h74c10-70 60-90 62-160s-124-80-110-146 112-70 106-142-128-62-116-126 120-56 108-130-106-58-96-100 60-74 18-116z"/>
+    ${[[74, 446, .7], [420, 560, .8], [60, 690, .9], [426, 812, .7], [80, 940, .8]].map(a => tall(...a)).join('')}${[[412, 440, 1], [78, 566, 1.1], [404, 688, 1], [84, 818, 1.1], [410, 950, 1]].map(a => bush(...a)).join('')}
+    ${st.season === 'winter' ? '' : Array.from({length: 34}, (_, i) => `<circle class="o" style="stroke-width:.8" opacity=".6" cx="${i % 2 ? 62 + (i * 13) % 40 : 384 + (i * 11) % 40}" cy="${390 + i * 24}" r="3" fill="${i % 3 ? mix(c.bloom, c.ground, .35) : '#FFFDF6'}"/>`).join('')}</g>`;
   const season = st.season === 'spring' || st.season === 'summer'
     ? Array.from({length: 26}, (_, i) => { const x = (i * 61) % 900 - 200, y = 304 + (i * 17) % 22; return `<path class="l" style="stroke:#5F8148" d="M${x} ${y}v8"/><circle class="o" style="stroke-width:1" cx="${x}" cy="${y}" r="3.2" fill="${i % 3 ? c.bloom : '#FFFDF6'}"/>`; }).join('')
     : st.season === 'autumn' ? Array.from({length: 24}, (_, i) => `<path class="o" style="stroke-width:1" fill="${i % 2 ? '#C5623C' : '#E3A03A'}" d="M${(i * 67) % 900 - 200} ${304 + (i * 19) % 24}q6-6 11 0q-5 6-11 0z"/>`).join('')
     : Array.from({length: 30}, (_, i) => `<circle cx="${(i * 59) % 900 - 200}" cy="${306 + (i * 13) % 24}" r="1.3" fill="#8FA8B8"/>`).join('');
   const lemon = st.place === 'coast' && !snowy ? `<g transform="translate(404 300)"><path class="l" style="stroke-width:4" d="M0 0v-34"/><path class="o" fill="${c.tree}" d="M-28-36c-8-20 10-34 26-30 18-6 34 10 28 28-8 12-44 14-54 2z"/>${[[-14,-40],[6,-54],[14,-36]].map(([x, y]) => `<ellipse class="o" cx="${x}" cy="${y}" rx="5" ry="6.5" fill="#FFD75E"/>`).join('')}</g>` : '';
   /* little road-trip car with the group's luggage on the roof */
-  const car = `<g class="tap" data-sc="car"><g class="drive"><g class="rattle"><g transform="translate(${SC_LAND[st.place] ? 176 : 118} 254)"><path class="o" fill="#C5623C" d="M34-2h24v-12H34z"/><path class="o" fill="#E8B84A" d="M60-2h18v-9H60z"/><path class="o" fill="#5E8C86" d="M38-14h16v-8H38z"/><path class="l" d="M28-1h56M42-14v12M69-11v9"/><path class="o" fill="#F4EBD3" d="M2 40c-4-14 2-20 18-22C26 6 34 1 50 1h18c16 0 24 8 30 18 10 1 14 8 13 21z"/><path class="o" fill="${n ? '#FFE39A' : '#BFE0E4'}" d="M28 18c4-8 9-11 18-11h6v11zM57 18V7h10c9 0 14 4 19 11z"/><path class="l" d="M55 18v18M8 29h98M62 23h5"/><circle class="o" cx="5" cy="27" r="3.6" fill="#FFE39A"/><g class="wheel"><circle class="o" cx="26" cy="40" r="10.5" fill="#4A423B"/><circle class="o" cx="26" cy="40" r="4.5" fill="#F4EBD3"/><path class="l" d="M26 33v14"/></g><g class="wheel"><circle class="o" cx="86" cy="40" r="10.5" fill="#4A423B"/><circle class="o" cx="86" cy="40" r="4.5" fill="#F4EBD3"/><path class="l" d="M86 33v14"/></g>${snowy ? '<path class="o" fill="#fff" d="M27-24c8-4 22-4 30 0l-2 5c-9-2-17-2-26 0z" transform="translate(4 0)"/>' : ''}</g></g></g></g>`;
-  /* piazza pigeon: the one who talks */
-  const bird = `<g class="tap" data-sc="bird"><g class="in"><g transform="translate(346 306)"><path class="l" style="stroke:#C5623C" d="M-4 0v-8M5 0v-8"/><path class="o" fill="${n ? '#8894B8' : '#AEB9C8'}" d="M-32-14c12 2 10-14 22-18 2-10 4-18 14-19 9 0 13 8 10 17 6 14-2 28-18 28-10 0-18-2-28-8z"/><path class="o" fill="#8794AA" d="M-22-15c6-12 20-14 26-8-3 10-14 14-26 8z"/><path class="o" fill="#E8B84A" d="M15-42l9 3-9 4z"/><circle cx="8" cy="-42" r="1.8" fill="#3B3129"/><path class="o" fill="${winter ? '#B5482C' : '#4E8A5A'}" d="${winter ? 'M-6-35c6 5 14 5 20 1l1 6c-7 4-15 4-22-1zM-4-30l-6 12 7 2 4-12z' : 'M1-34l7 4 7-4v9l-7-4-7 4z'}"/></g></g></g>`;
+  const car = `<g class="tap" data-sc="car"><g class="drive"><g class="rattle"><g transform="translate(${SC_LAND[st.place] ? 298 : 284} 254)"><path class="o" fill="#C5623C" d="M34-2h24v-12H34z"/><path class="o" fill="#E8B84A" d="M60-2h18v-9H60z"/><path class="o" fill="#5E8C86" d="M38-14h16v-8H38z"/><path class="l" d="M28-1h56M42-14v12M69-11v9"/><path class="o" fill="#F4EBD3" d="M2 40c-4-14 2-20 18-22C26 6 34 1 50 1h18c16 0 24 8 30 18 10 1 14 8 13 21z"/><path class="o" fill="${n ? '#FFE39A' : '#BFE0E4'}" d="M28 18c4-8 9-11 18-11h6v11zM57 18V7h10c9 0 14 4 19 11z"/><path class="l" d="M55 18v18M8 29h98M62 23h5"/><circle class="o" cx="5" cy="27" r="3.6" fill="#FFE39A"/><g class="wheel"><circle class="o" cx="26" cy="40" r="10.5" fill="#4A423B"/><circle class="o" cx="26" cy="40" r="4.5" fill="#F4EBD3"/><path class="l" d="M26 33v14"/></g><g class="wheel"><circle class="o" cx="86" cy="40" r="10.5" fill="#4A423B"/><circle class="o" cx="86" cy="40" r="4.5" fill="#F4EBD3"/><path class="l" d="M86 33v14"/></g>${snowy ? '<path class="o" fill="#fff" d="M27-24c8-4 22-4 30 0l-2 5c-9-2-17-2-26 0z" transform="translate(4 0)"/>' : ''}</g></g></g></g>`;
   let wea = '';
   if (st.wea === 'rain' || st.wea === 'storm') wea = Array.from({length: 46}, (_, i) => `<path class="l drop" style="stroke:${n ? '#B9D0EE' : '#5F8DAA'};opacity:.7;--d:${.75 + (i % 5) * .12}s;--w:${-(i * .17) % 1.4}s" d="M${(i * 47) % 800 - 130} 0l-3 13"/>`).join('');
   if (st.wea === 'snow') wea = Array.from({length: 40}, (_, i) => `<circle class="flake" style="--d:${6 + i % 6}s;--w:${-(i * 1.3) % 9}s" cx="${(i * 53) % 800 - 150}" cy="0" r="${1.8 + i % 3}" fill="#fff" stroke="#A9BFCC" stroke-width=".8"/>`).join('');
   if (st.wea === 'storm') wea += `<path class="o bolt" fill="#FFE07A" d="M296 70l-24 46h16l-10 40 34-54h-17l14-32z"/>`;
   if (st.wea === 'fog') wea = [150, 190, 228, 262].map((y, i) => `<rect class="fog" style="animation-delay:${-i * 3}s" x="-600" y="${y}" width="1700" height="24" rx="12" fill="#fff" opacity=".5"/>`).join('');
-  return `<svg viewBox="0 0 480 340" focusable="false"><defs><linearGradient id="scSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs><rect x="-1600" y="-200" width="3700" height="500" fill="url(#scSky)"/>${P(.3, sun)}${P(.2, clouds)}${dull ? '' : plane}${P(.1, base)}${midPart}${st.place === 'coast' ? '' : P(.03, trees)}${P(.03, land)}${balloon}${near}${season}${lemon}${car}${bird}${wea}</svg>`;
+  return `<div class="sc-view"><svg viewBox="0 0 480 340" focusable="false"><defs><linearGradient id="scSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs><rect x="-1600" y="-200" width="3700" height="500" fill="url(#scSky)"/>${P(.3, sun)}${P(.2, clouds)}${dull ? '' : plane}${P(.1, base)}${midPart}${st.place === 'coast' ? '' : P(.03, trees)}${P(.03, land)}${balloon}${near}${lower}${season}${lemon}${car}${wea}</svg></div>`;
 }
 function scLines(){
   const st = scState(), w = st.city && cityWx[geoKey(st.city)], out = [], left = Math.floor((TAKEOFF - Date.now()) / 864e5);
@@ -2075,8 +2128,7 @@ function scLines(){
   return out.length ? out : ['Ciao! 🇮🇹'];
 }
 /* the gap between the header and the content, where the drawing shows through */
-const scGap = () => { const l = scLines(); return `<div class="scene-gap"><div class="sc-say" id="scSay" role="button" tabindex="0" data-act="scSay" aria-label="سالفة الحمامة">${l[scLine % l.length]}</div></div>`; };
-function scNext(){ scLine++; const e = document.getElementById('scSay'); if (!e) return; const l = scLines(); e.innerHTML = l[scLine % l.length]; e.classList.remove('swap'); void e.offsetWidth; e.classList.add('swap'); }
+const scGap = () => '<div class="scene-gap"></div>';
 function sceneSync(){
   const el = document.getElementById('scene'); if (!el) return;
   const st = scState(), key = [st.season, st.time, st.wea, st.place, st.home, document.documentElement.dataset.theme].join();
@@ -2084,18 +2136,18 @@ function sceneSync(){
   if (key === scKey) return;
   scKey = key;
   document.documentElement.dataset.sky = st.time;
-  const g = st.time === 'night' ? (document.documentElement.dataset.theme === 'dark' ? SC_NIGHT.ground : SC_SEASON[st.season].ground) : SC_SEASON[st.season].ground;
+  const dk = document.documentElement.dataset.theme === 'dark', g = st.time === 'night' ? (dk ? SC_NIGHT.ground : '#3A4A66') : SC_SEASON[st.season].ground;
+  document.documentElement.style.setProperty('--sc-line', st.time === 'night' ? '#1B2740' : '#6E6450');
   document.documentElement.style.setProperty('--sc-ground', g);
   const ng = SC_NIGHT.ground; SC_NIGHT.ground = g; el.innerHTML = scDraw(st); SC_NIGHT.ground = ng;
 }
 (function(){
   let q = false;
-  addEventListener('scroll', () => { if (q) return; q = true; requestAnimationFrame(() => { q = false; const el = document.getElementById('scene'); if (!el) return; const y = Math.min(400, Math.max(0, scrollY)); el.style.setProperty('--sy', y); el.classList.toggle('still', scrollY > 380); }); }, {passive: true});
+  addEventListener('scroll', () => { if (q) return; q = true; requestAnimationFrame(() => { q = false; const el = document.getElementById('scene'); if (!el) return; const y = Math.min(400, Math.max(0, scrollY)); el.style.setProperty('--sy', y); }); }, {passive: true});
   document.getElementById('scene').addEventListener('click', e => {
     const t = e.target.closest('[data-sc]'); if (!t) return;
     const k = t.dataset.sc, cls = k === 'car' ? 'go' : 'hop';
     t.classList.remove(cls); void t.getBoundingClientRect(); t.classList.add(cls);
-    if (k === 'bird') scNext();
     if (k === 'sun') burst(document.documentElement.dataset.sky === 'night' ? ['🌙','✨','🌟'] : ['☀️','🍋','🌻']);
     if (k === 'plane') burst(['✈️','☁️','🇮🇹']);
   });
@@ -2186,7 +2238,6 @@ document.addEventListener('click', async e => {
   const CONFIRM = {delPlace: 'تبين تحذفين هالاقتراح؟', delBag: 'تبين تحذفين هالغرض من شنطتك؟', bagReset: 'ترجعين القائمة الأساسية؟ تعديلاتك على الشنطة بتنمسح.', delItem: 'تبين تحذفين هالاقتراح من المدينة؟', delIdea: 'تبين تحذفين اقتراحك؟', delExp: 'تبين تحذفين هالمصروف؟', release: 'تبين تحررين هالاسم؟'};
   if (CONFIRM[a] && !confirm(CONFIRM[a])) return;
   if (a === 'spin') { b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin'); return; }
-  if (a === 'scSay') { scNext(); return; }
   if (a === 'tixFlip') { const tr = document.getElementById('tixTrack'); const cur = Number(tr && (tr.dataset.shown ?? tr.dataset.active)) || 0; showTicket(cur === 0 ? 1 : 0, true); return; }
   if (a === 'tipNext') { showTip(1); return; }
   if (a === 'prayCity') { prayCity = v; render(); return; }
