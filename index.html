@@ -1028,8 +1028,11 @@ const FLIGHTS = [
    to: {code: 'MXP', city: 'ميلانو', time: '14:05', place: 'مطار مالبينسا، صالة 1'},
    departAt: '2027-04-17T09:45:00+03:00', arriveAt: '2027-04-17T14:05:00+02:00', durShort: '٥س ٢٠د',
    dur: '5 ساعات و20 دقيقة', stops: 'مباشرة', plane: 'إيرباص A330', bag: 'شنطتين 23 كجم', pax: ['سماهر', 'سمارا', 'منى', 'سحر']} /* سحر حجزت نفس الرحلة بحجز منفصل */,
-  {id: 'back', dir: 'الرجوع', airline: '', no: '', date: '2027-04-29', day: '٢٩ أبريل', departAt: '2027-04-29T00:00:00+03:00',
-   from: {code: 'FCO', city: 'روما', time: '', place: ''}, to: {code: 'JED', city: 'جدة', time: '', place: ''}, pending: true}
+  {id: 'back', dir: 'الرجوع', airline: 'السعودية', no: 'SV 202', date: '2027-04-29', day: 'الخميس ٢٩ أبريل',
+   from: {code: 'FCO', city: 'روما', time: '16:10', place: 'مطار فيوميتشينو، صالة 3'},
+   to: {code: 'JED', city: 'جدة', time: '21:55', place: 'مطار الملك عبدالعزيز، صالة 1'},
+   departAt: '2027-04-29T16:10:00+02:00', arriveAt: '2027-04-29T21:55:00+03:00', durShort: '٤س ٤٥د',
+   dur: '4 ساعات و45 دقيقة', stops: 'مباشرة', plane: 'إيرباص A320', bag: 'شنطتين 23 كجم', pax: ['سماهر', 'سمارا', 'منى', 'سحر']} /* سحر حجزت بحجز منفصل */
 ];
 const greetWord = () => new Date().getHours() < 12 ? 'صباح الخير' : 'مساء الخير';
 const sep = t => String(t ?? '').replace(/(\S)\s*·\s*(\S)/g, (m, a, b) => /[\u0600-\u06FF]/.test(a + b) ? a + '، ' + b : a + ' · ' + b);
