@@ -685,6 +685,59 @@ body{position:relative;z-index:0}
 @keyframes shake{20%{transform:rotate(-14deg) scale(1.15)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(5deg)}}
 @media (min-width:900px){.app{max-width:520px}}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ===== living Italian scene behind every page (season + live weather + time of day) ===== */
+html,body{background:var(--sc-ground,var(--bg))}
+.tix .pass{box-shadow:none}
+:root[data-pattern=on] body::before{content:none}
+body{overflow-x:clip}
+#scene{position:absolute;top:0;left:0;right:0;height:calc(350px + env(safe-area-inset-top));z-index:-1;overflow:hidden;background:var(--sc-ground);color:#3B3129;transition:background .8s}
+#scene.low{height:calc(262px + env(safe-area-inset-top))}
+#scene>svg{position:absolute;bottom:0;left:50%;width:480px;height:340px;margin-left:-240px;overflow:visible}
+#scene .o{stroke:#3B3129;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#scene .l{fill:none;stroke:#3B3129;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#scene .tap{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#scene .par{transform:translateY(calc(var(--sy,0) * var(--p,0) * 1px))}
+#scene .drift{animation:scDrift var(--d,60s) linear infinite}
+#scene .bob{animation:scBob 3.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+#scene .rays{animation:scSpin 50s linear infinite;transform-box:fill-box;transform-origin:center}
+#scene .wheel{transform-box:fill-box;transform-origin:center}
+#scene .rattle{animation:scRattle .5s ease-in-out infinite}
+#scene .go .drive{animation:scDrive 4.5s cubic-bezier(.5,0,.4,1)}
+#scene .go .wheel{animation:scSpin .6s linear 7}
+#scene .fly{animation:scFly 26s linear infinite}
+#scene .hop .in{animation:scHop .5s ease 2}
+#scene .twk{animation:scTwk 2.6s ease-in-out infinite}
+#scene .drop{animation:scDrop var(--d,1s) linear var(--w,0s) infinite}
+#scene .flake{animation:scFlake var(--d,8s) linear var(--w,0s) infinite}
+#scene .bolt{animation:scBolt 5s linear infinite}
+#scene .fog{animation:scFog 9s ease-in-out infinite alternate}
+#scene .pop{animation:scPop .5s ease;transform-box:fill-box;transform-origin:center}
+#scene.still *{animation-play-state:paused!important}
+@keyframes scDrift{from{transform:translateX(-640px)}to{transform:translateX(640px)}}
+@keyframes scBob{50%{transform:translateY(-7px)}}
+@keyframes scSpin{to{transform:rotate(360deg)}}
+@keyframes scRattle{50%{transform:translateY(-.8px)}}
+@keyframes scDrive{0%{transform:none}49.9%{transform:translateX(-640px)}50%{transform:translateX(640px)}100%{transform:none}}
+@keyframes scFly{from{transform:translate(360px,30px)}to{transform:translate(-700px,-70px)}}
+@keyframes scHop{50%{transform:translateY(-14px)}}
+@keyframes scTwk{50%{opacity:.2}}
+@keyframes scDrop{from{transform:translate(0,-60px)}to{transform:translate(-70px,400px)}}
+@keyframes scFlake{from{transform:translate(0,-30px)}50%{transform:translate(18px,170px)}to{transform:translate(-8px,370px)}}
+@keyframes scBolt{0%,91%,94%,100%{opacity:0}92%,95%{opacity:1}}
+@keyframes scFog{from{transform:translateX(-40px)}to{transform:translateX(40px)}}
+@keyframes scPop{50%{transform:scale(1.15)}}
+.scene-gap{position:relative;height:150px;flex:none;pointer-events:none}
+#app{pointer-events:none}
+#app>*{pointer-events:auto}
+#app>.scene-gap{pointer-events:none}
+.sc-say{position:absolute;right:0;top:2px;max-width:152px;padding:7px 13px;border:1.8px solid #3B3129;border-radius:20px 20px 4px 20px;background:#FFFDF6;color:#3B3129;font:800 13px/1.45 Tajawal,sans-serif;text-align:center;pointer-events:auto;cursor:pointer}
+.sc-say.swap{animation:tipIn .4s ease}
+#app:has(.wel)~*,.scene-gap+*{position:relative}
+/* words that sit straight on the sky */
+html[data-sky=night] .head-hi,html[data-sky=night] .head-name,html[data-sky=night] .page-title{color:#FFF8E4}
+html[data-sky]:not([data-sky=night]) .head-hi,html[data-sky]:not([data-sky=night]) .head-name,html[data-sky]:not([data-sky=night]) .page-title{color:#2B3A1B}
+html[data-sky] .head .clocks.mini{background:none;box-shadow:none;border:0;padding:0}
+@media (prefers-reduced-motion:reduce){#scene *{animation:none!important}#scene .par{transform:none}}
 </style>
 <script>
 /* ============ COUNTRY THEME ============
@@ -864,6 +917,7 @@ document.getElementById('gBtn').addEventListener('click', signIn);
   setTimeout(function(){ window.__hideSplash(); }, 12000);
 })();
 </script>
+<div id="scene" aria-hidden="true"></div>
 <div class="app" id="app" aria-live="polite"></div>
 <nav class="navwrap" aria-label="التبويبات"><div class="nav" id="nav"></div></nav>
 
@@ -1292,7 +1346,7 @@ function ticketsHero(){
 function viewHome(){
   const cityNow = hereCity();
   const tip = DEFAULT_TIPS[tipIdx % DEFAULT_TIPS.length];
-  return `${headBar()}${ticketsHero()}${tripOn() ? todayCard() : ''}` + homeRest(cityNow, tip);
+  return `${headBar()}${scGap()}${ticketsHero()}${tripOn() ? todayCard() : ''}` + homeRest(cityNow, tip);
 }
 /* ---------- prayer times (Aladhan, Umm al-Qura method) and qibla ----------
    Times are cached per city and day on the phone, and the whole trip month is prefetched,
@@ -1921,6 +1975,132 @@ function viewPick(){
 const VIEWS = {home: viewHome, route: viewRoute, money: viewMoney, tools: viewTools};
 const TABS = [['home','','الرئيسية'],['route','','الخط'],['money','','الفلوس'],['tools','','رفيقتك']];
 
+/* ---------- living scene ----------
+   One original drawing per place, recoloured by season, time of day (Rome) and the real weather of the
+   city on screen. ?scene=winter,rain,night,rome previews any combination. Display only: it never writes data. */
+const SC_SEASON = {
+  spring: {ground:'#EDF2D3', near:'#B5CE76', mid:'#CFDF98', far:'#A9C3A4', tree:'#6E9350', tree2:'#8DAE5C', bloom:'#E4899B', mount:'#B9CBD6'},
+  summer: {ground:'#FBF0CC', near:'#EBCB68', mid:'#F3DD92', far:'#C3C77E', tree:'#5F8148', tree2:'#8C9E4B', bloom:'#EFA92F', mount:'#B7C3CF'},
+  autumn: {ground:'#F9EAD2', near:'#DFA65A', mid:'#EBC583', far:'#C69464', tree:'#A9582F', tree2:'#CF8236', bloom:'#B5482C', mount:'#B9B6C0'},
+  winter: {ground:'#F1F4F4', near:'#E9EFF1', mid:'#DBE6EB', far:'#B9CEDA', tree:'#4F7260', tree2:'#6A8A73', bloom:'#B5482C', mount:'#9DB6C9'}
+};
+const SC_SKY = {day:['#8FC6E4','#D6ECF1'], dawn:['#B7CFE4','#FBD9BE'], dusk:['#E7A48C','#FBDDA6'], gray:['#AEBFCB','#DDE4E5'], night:['#1C2C52','#45598A']};
+const SC_NIGHT = {ground:'#14182A', near:'#2F4252', mid:'#3B4F66', far:'#374a6b', tree:'#24413F', tree2:'#31524A', mount:'#51668F'};
+const scForce = (new URLSearchParams(location.search).get('scene') || '').split(',').filter(Boolean);
+let scKey = '', scLine = 0;
+function scCity(){
+  if (tab === 'route') return plan.cities.find(c => c.id === routeCity) || plan.cities[0];
+  return hereCity() || plan.cities[0];
+}
+function scState(){
+  const c = scCity(), k = c && geoKey(c), w = k && cityWx[k];
+  const p = {}; new Intl.DateTimeFormat('en-GB', {timeZone:'Europe/Rome', month:'numeric', hour:'numeric', minute:'numeric', hour12:false}).formatToParts(new Date()).forEach(x => { p[x.type] = +x.value; });
+  const h = (p.hour % 24) + p.minute / 60, m = p.month;
+  const hm = s => { const t = /T(\d+):(\d+)/.exec(s || ''); return t ? +t[1] + t[2] / 60 : null; };
+  const rise = hm(wx.it && wx.it.sunrise) ?? 6.75, set = hm(wx.it && wx.it.sunset) ?? (m >= 4 && m <= 9 ? 19.8 : 17.2);
+  let time = h < rise - .6 || h > set + .7 ? 'night' : h < rise + .8 ? 'dawn' : h > set - .9 ? 'dusk' : 'day';
+  let season = m <= 2 || m === 12 ? 'winter' : m <= 5 ? 'spring' : m <= 8 ? 'summer' : 'autumn';
+  let wea = w ? wxInfo(w.now.code)[0] : 'sun';
+  if (w && (w.now.code === 45 || w.now.code === 48)) wea = 'fog';
+  let place = tab === 'money' ? 'coast' : tab === 'tools' ? 'balloon' : (tab === 'route' || tripOn()) && k ? k : 'hills';
+  scForce.forEach(f => {
+    if (SC_SEASON[f]) season = f;
+    else if (SC_SKY[f] && f !== 'gray') time = f;
+    else if (['sun','cloudSun','cloud','rain','snow','storm','fog'].includes(f)) wea = f;
+    else if (CITY_GEO[f] || f === 'coast' || f === 'balloon' || f === 'hills') place = f;
+  });
+  if (document.documentElement.dataset.theme === 'dark') time = 'night';
+  return {season, time, wea, place, city: c, home: !picked || tab === 'home'};
+}
+function scCloud(x, y, s, fill){ return `<g transform="translate(${x} ${y}) scale(${s})"><path class="o" fill="${fill}" d="M6 34c-12 0-14-17-1-18C6 3 24-1 31 8c8-12 29-8 29 7 15-2 18 19 3 19z"/><path class="l" opacity=".45" d="M24 22c3-5 9-6 13-2M46 27c2-3 6-3 8-1"/></g>`; }
+function scCypress(x, y, s, f, snow){ return `<g transform="translate(${x} ${y}) scale(${s})"><path class="o" fill="#7A5638" d="M-2 0h4v-9h-4z"/><path class="o" fill="${f}" d="M0-66C10-48 13-20 7-8c-3 4-11 4-14 0C-13-20-10-48 0-66z"/><path class="l" opacity=".5" d="M-3-42l2 5M3-30l-2 6M-4-20l2 5"/>${snow ? '<path class="o" fill="#fff" d="M0-66c5 8 8 18 9 27-4 4-5-2-8 1-3 4-5-2-10 0 1-9 4-19 9-28z"/>' : ''}</g>`; }
+function scPine(x, y, s, f){ return `<g transform="translate(${x} ${y}) scale(${s})"><path class="l" style="stroke-width:4" d="M0 0c1-18-1-28 0-40M0-28l-12-12M0-28l13-13"/><path class="o" fill="${f}" d="M-34-42c-2-14 10-12 12-18 8-9 18-5 23-5 8-5 17-1 21 5 8 1 14 7 12 18-16 6-50 6-68 0z"/></g>`; }
+function scHouse(x, y, s, wall, roof, lit){ const win = lit ? '#FFD874' : '#8FAAB0'; return `<g transform="translate(${x} ${y}) scale(${s})"><path class="o" fill="${wall}" d="M0 0v-34h40V0zM40 0v-24h30V0z"/><path class="o" fill="${roof}" d="M-5-33l25-14 25 14zM40-24l0-8 34 8z"/><path class="o" fill="${win}" d="M8-26h7v9H8zM25-26h7v9h-7zM50-17h7v8h-7z"/><path class="o" fill="#7A5638" d="M16 0v-11a4 4 0 0 1 8 0V0z"/></g>`; }
+const SC_LAND = {
+  milan: n => `<g><path class="o" fill="${n ? '#8E96B4' : '#F6EDE2'}" d="M-92 0v-58l15-9 15 9v-16l17-12 17 12v-14L0-112l28 24v14l17-12 17 12v16l15-9 15 9V0z"/>${[-92,-62,-28,0,28,62,92].map((x, i) => { const t = [58,74,88,112,88,74,58][i]; return `<path class="o" fill="${n ? '#A7AEC8' : '#FFF8EC'}" d="M${x - 5}-${t - 4}l5-26 5 26z"/>`; }).join('')}<path class="o" fill="#D9AE3F" d="M-2-137l2-12 2 12z"/><path class="o" fill="${n ? '#FFD874' : '#8A7565'}" d="M-11 0v-30q11-18 22 0V0zM-51 0v-22q8-13 16 0V0zM35 0v-22q8-13 16 0V0zM-82 0v-18q6-9 12 0V0zM70 0v-18q6-9 12 0V0z"/><circle class="o" cx="0" cy="-66" r="10" fill="${n ? '#FFD874' : '#9DBBC4'}"/><path class="l" d="M0-76v20M-10-66h20M-62-40h26M36-40h26M-28-84V0M28-84V0M-62-70V0M62-70V0"/></g>`,
+  bologna: n => `<g><path class="o" fill="${n ? '#7C5D6A' : '#C9764C'}" d="M-24 0l5-142h20L4 0z"/><path class="o" fill="${n ? '#8A6A74' : '#D68A5C'}" d="M36 0l9-84h24L58 0z"/><path class="o" fill="#A9502F" d="M-21-142v-9h5v4h4v-4h5v4h4v-4h5v9z"/><path class="l" d="M-12-126v7M-11-96v7M-10-60v7M52-60v6M50-34v6"/>${[-106,-76,-46,10,40,70,100].map((x, i) => `<path class="o" fill="${n ? '#6A5D7C' : ['#E9B26E','#DD8B62','#F0C88A','#E39A63','#EDBE7C','#D97F58','#F0C88A'][i]}" d="M${x - 15} 0v-${40 + i % 3 * 7}h30V0z"/><path class="o" fill="${n ? '#FFD874' : '#7B4F3A'}" d="M${x - 9} 0v-12a9 9 0 0 1 18 0V0z"/><path class="o" fill="${n ? '#FFD874' : '#6E8F84'}" d="M${x - 4}-34h8v9h-8z"/>`).join('')}</g>`,
+  florence: n => `<g><path class="o" fill="${n ? '#8C85A0' : '#F5E6CF'}" d="M-92 0v-50h150V0z"/><path class="o" fill="${n ? '#8C85A0' : '#F5E6CF'}" d="M-14-50v-22h70v22z"/><path class="o" fill="${n ? '#9A5A52' : '#CB6A41'}" d="M-16-72C-12-112 8-124 21-128c13 4 33 16 37 56z"/><path class="l" d="M21-128c-14 16-19 34-20 56M21-128c14 16 19 34 20 56M21-128v56"/><path class="o" fill="#FFF6E4" d="M15-126v-13l6-8 6 8v13z"/><path class="o" fill="${n ? '#A29BB4' : '#FBF0DD'}" d="M-92 0v-118h28V0z"/><path class="o" fill="#CB6A41" d="M-95-118l17-9 17 9z"/><path class="l" d="M-92-92h28M-92-62h28M-92-32h28M-92-50h150"/><path class="o" fill="${n ? '#FFD874' : '#7F9C7F'}" d="M-82-114h8v14h-8zM-82-86h8v14h-8zM-82-56h8v14h-8zM-44 0v-18a8 8 0 0 1 16 0V0z"/><circle class="o" cx="-36" cy="-36" r="6" fill="${n ? '#FFD874' : '#7F9C7F'}"/><circle class="o" cx="21" cy="-61" r="6" fill="${n ? '#FFD874' : '#7F9C7F'}"/></g>`,
+  rome: n => { const w = n ? '#8C7C82' : '#E5C08C', a = n ? '#FFD874' : '#8C6344'; return `<g><path class="o" fill="${w}" d="M-112 0v-76c30-8 50-9 70-9l10-18c46-2 92 4 144 18V0z"/><path class="l" d="M-112-50C-60-58 60-58 112-50M-112-24C-60-29 60-29 112-24M-42-85C0-87 60-84 112-76"/>${[-98,-74,-50,-26,-2,22,46,70,94].map(x => `<path class="o" fill="${a}" d="M${x - 7}-2v-11a7 7 0 0 1 14 0v11zM${x - 7}-30v-11a7 7 0 0 1 14 0v11z${x > -60 ? `M${x - 6}-61v-9a6 6 0 0 1 12 0v9z` : ''}"/>`).join('')}</g>`; }
+};
+function scDraw(st){
+  const hi = st.home, sx = hi ? 186 : 108, sy = st.time === 'day' ? (hi ? 56 : 140) : (hi ? 150 : 165);
+  const n = st.time === 'night', winter = st.season === 'winter', c = {...SC_SEASON[st.season], ...(n ? SC_NIGHT : {})};
+  const snowy = winter || st.wea === 'snow', dull = ['cloud','rain','storm','fog','snow'].includes(st.wea);
+  const sky = SC_SKY[n ? 'night' : dull ? 'gray' : st.time], cl = n ? '#5C6E99' : st.wea === 'storm' ? '#8795A4' : dull ? '#D3DCE1' : '#FFFDF6';
+  const P = (p, s) => `<g class="par" style="--p:${p}">${s}</g>`;
+  let sun = '';
+  if (n) sun = `<g class="tap" data-sc="sun" transform="translate(${hi ? 70 : 0} ${hi ? -55 : 30})"><path class="o" fill="#FFE39A" d="M92 78a24 24 0 1 0 28 31 20 20 0 0 1-28-31z"/></g>${Array.from({length: 26}, (_, i) => `<path class="twk" style="animation-delay:${-(i % 7) * .4}s" fill="#FFF3C4" d="M${(i * 83) % 900 - 210} ${14 + (i * 37) % 150}l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z"/>`).join('')}`;
+  else if (!dull) sun = `<g class="tap" data-sc="sun"><g class="rays"><circle cx="${sx}" cy="${sy}" r="44" fill="none"/>${Array.from({length: 14}, (_, i) => { const a = i * Math.PI / 7, y = sy, r = i % 2 ? 42 : 46; return `<path class="l" style="stroke:#D08A1E" d="M${sx + Math.cos(a) * 34} ${y + Math.sin(a) * 34}L${sx + Math.cos(a) * r} ${y + Math.sin(a) * r}"/>`; }).join('')}</g><circle class="o" cx="${sx}" cy="${sy}" r="27" fill="${st.time === 'day' ? '#FFD75E' : '#FFB25C'}"/></g>`;
+  const many = st.wea === 'sun' ? 2 : st.wea === 'cloudSun' ? 4 : 6;
+  const clouds = Array.from({length: many}, (_, i) => `<g class="drift" style="--d:${80 + i * 17}s;animation-delay:${-i * 31 - 34}s">${scCloud(210, 44 + (i * 43) % 120, .75 + (i % 3) * .22, cl)}</g>`).join('');
+  const plane = `<g transform="translate(0 ${hi ? -8 : 10})"><g class="fly"><path class="l" style="stroke:#fff;stroke-width:2.4" stroke-dasharray="7 8" d="M398 128l96 10"/><g class="tap" data-sc="plane"><path class="o" fill="#FFFDF6" d="M352 124c8-5 28-5 42 0l5-10h6l-1 18c-16 6-42 4-52-8z"/><path class="o" fill="#CE5B43" d="M372 127l17 13h8l-10-13zM372 120l12-10h6l-6 10z"/></g></g></g>`;
+  const PK = [[-820,172],[-600,190],[-430,158],[-240,180],[-60,168],[108,146],[300,160],[470,150],[640,176],[820,152],[1020,170],[1200,150]];
+  const mount = PK.map(([x, y], i) => { const d = i % 2 ? .95 : 1.05, hw = (290 - y) * d; return `<path class="o" fill="${c.mount}" d="M${x - hw} 290L${x} ${y}L${x + hw} 290z"/><path class="o" fill="${n ? '#C7D3EA' : '#fff'}" d="M${x} ${y}l${24 * d} 24-9 6-7-5-8 8-8-8-7 5-9-6z"/>`; }).join('');
+  const far = `<path class="o" fill="${c.far}" d="M-900 320V236c120-40 200-40 320-6s180 14 300-14 190 30 300 16 160-40 270-20 170 30 270 4 200-20 340 10 100 0 200 10v84z"/>`;
+  const mid = `<path class="o" fill="${c.mid}" d="M-900 340V262c150-36 280-30 420-10s230-18 340-18 180 22 290 20 170-34 280-20 190 28 320 8 200 0 320 16v82z"/>`;
+  const vines = `<g opacity=".55">${[0,1,2,3].map(i => `<path class="l" stroke-dasharray="2 6" d="M${330 + i * 22} 284c8-16 24-28 ${40 + i * 4}-36"/>`).join('')}</g>`;
+  const near = `<path class="o" fill="${c.near}" d="M-900 360V296c200-18 330 8 520-2s260-18 420-10 250 14 380 4 250-12 420 2 300 0 420 6v64z"/><path fill="${c.ground}" d="M-900 360V324c220-10 380 8 560 0s300-8 460-4 260 10 420 2 300-6 460 4 260-2 360 2v42z"/>`;
+  const trees = [[-250,262,1],[-222,268,.8],[18,262,.95],[38,268,.75],[62,264,.6],[412,268,.95],[440,272,.8],[640,268,1],[668,264,.8]].map(([x, y, s], i) => scCypress(x, y, s, i % 2 ? c.tree2 : c.tree, snowy)).join('');
+  let land = '';
+  if (SC_LAND[st.place]) land = `<g class="tap" data-sc="land"><g class="in"><g transform="translate(${hi ? 220 : 172} 262) scale(.88)">${SC_LAND[st.place](n)}</g></g></g>${st.place === 'rome' ? scPine(94, 272, .95, c.tree) + scPine(388, 274, .8, c.tree2) : ''}`;
+  else if (st.place === 'hills') land = scHouse(204, 256, .85, n ? '#8A7C86' : '#F3D7A6', '#C5623C', n) + scCypress(194, 258, .6, c.tree, snowy) + scCypress(272, 258, .7, c.tree2, snowy);
+  else if (st.place === 'balloon') land = scHouse(94, 258, .7, n ? '#8A7C86' : '#F0C88A', '#C5623C', n);
+  const balloon = st.place !== 'balloon' ? '' : `<g class="tap" data-sc="hop"><g class="in"><g transform="translate(-28 0)"><g class="bob"><path class="o" fill="#F8F1DF" d="M240 108c-38 0-50 34-38 58 8 16 22 28 28 34h20c6-6 20-18 28-34 12-24 0-58-38-58z"/><path class="o" fill="#4E8A5A" d="M240 108c-38 0-50 34-38 58 8 16 22 28 28 34h4c-14-24-20-74 6-92z"/><path class="o" fill="#CE5B43" d="M240 108c38 0 50 34 38 58-8 16-22 28-28 34h-4c14-24 20-74-6-92z"/><path class="l" d="M231 200l3 14M249 200l-3 14"/><path class="o" fill="#B88752" d="M231 214h18l-2 15h-14z"/></g></g></g></g>`;
+  let base = mount + far;
+  if (st.place === 'coast') base = `<path class="o" fill="${n ? '#2C4470' : '#9BB8CC'}" d="M-900 260V216l130-36 120 40 160-30 130 34 170-44 140 20 60 16 80-30 90-26 80 40 180-24 150 34 200-20 200 30v80z"/><path class="o" fill="${n ? '#24477A' : dull ? '#7FA3B3' : '#5CB3CB'}" d="M-900 236H1300v70H-900z"/>${[[60,252],[150,266],[300,250],[380,270],[-80,258],[560,262]].map(([x, y]) => `<path class="l" style="stroke:#fff" d="M${x} ${y}c8-4 12 4 20 0s12 4 18 0"/>`).join('')}<g class="tap" data-sc="hop"><g class="in"><g class="bob"><path class="o" fill="#FFFDF6" d="M270 250l0-44-30 40zM274 246v-34l22 34z"/><path class="o" fill="#C5623C" d="M232 250h72l-12 13h-48z"/></g></g></g>${[[18,[0,14,28,44],40]].map(() => ['#F0C88A','#DD8B62','#F6E3C0','#E7A0A0','#EFD06E'].map((f, i) => `<path class="o" fill="${n ? '#6A6488' : f}" d="M${8 + i * 26} 262v-${[34,52,42,60,36][i]}h26v${[34,52,42,60,36][i]}z"/><path class="o" fill="${n ? '#FFD874' : '#5F8A86'}" d="M${17 + i * 26} ${262 - [24,40,30,46,24][i]}h8v9h-8z"/>`).join('')).join('')}`;
+  const midPart = st.place === 'coast' ? '' : P(.05, mid + vines);
+  const season = st.season === 'spring' || st.season === 'summer'
+    ? Array.from({length: 26}, (_, i) => { const x = (i * 61) % 900 - 200, y = 304 + (i * 17) % 22; return `<path class="l" style="stroke:#5F8148" d="M${x} ${y}v8"/><circle class="o" style="stroke-width:1" cx="${x}" cy="${y}" r="3.2" fill="${i % 3 ? c.bloom : '#FFFDF6'}"/>`; }).join('')
+    : st.season === 'autumn' ? Array.from({length: 24}, (_, i) => `<path class="o" style="stroke-width:1" fill="${i % 2 ? '#C5623C' : '#E3A03A'}" d="M${(i * 67) % 900 - 200} ${304 + (i * 19) % 24}q6-6 11 0q-5 6-11 0z"/>`).join('')
+    : Array.from({length: 30}, (_, i) => `<circle cx="${(i * 59) % 900 - 200}" cy="${306 + (i * 13) % 24}" r="1.3" fill="#8FA8B8"/>`).join('');
+  const lemon = st.place === 'coast' && !snowy ? `<g transform="translate(404 300)"><path class="l" style="stroke-width:4" d="M0 0v-34"/><path class="o" fill="${c.tree}" d="M-28-36c-8-20 10-34 26-30 18-6 34 10 28 28-8 12-44 14-54 2z"/>${[[-14,-40],[6,-54],[14,-36]].map(([x, y]) => `<ellipse class="o" cx="${x}" cy="${y}" rx="5" ry="6.5" fill="#FFD75E"/>`).join('')}</g>` : '';
+  /* little road-trip car with the group's luggage on the roof */
+  const car = `<g class="tap" data-sc="car"><g class="drive"><g class="rattle"><g transform="translate(${SC_LAND[st.place] ? 176 : 118} 254)"><path class="o" fill="#C5623C" d="M34-2h24v-12H34z"/><path class="o" fill="#E8B84A" d="M60-2h18v-9H60z"/><path class="o" fill="#5E8C86" d="M38-14h16v-8H38z"/><path class="l" d="M28-1h56M42-14v12M69-11v9"/><path class="o" fill="#F4EBD3" d="M2 40c-4-14 2-20 18-22C26 6 34 1 50 1h18c16 0 24 8 30 18 10 1 14 8 13 21z"/><path class="o" fill="${n ? '#FFE39A' : '#BFE0E4'}" d="M28 18c4-8 9-11 18-11h6v11zM57 18V7h10c9 0 14 4 19 11z"/><path class="l" d="M55 18v18M8 29h98M62 23h5"/><circle class="o" cx="5" cy="27" r="3.6" fill="#FFE39A"/><g class="wheel"><circle class="o" cx="26" cy="40" r="10.5" fill="#4A423B"/><circle class="o" cx="26" cy="40" r="4.5" fill="#F4EBD3"/><path class="l" d="M26 33v14"/></g><g class="wheel"><circle class="o" cx="86" cy="40" r="10.5" fill="#4A423B"/><circle class="o" cx="86" cy="40" r="4.5" fill="#F4EBD3"/><path class="l" d="M86 33v14"/></g>${snowy ? '<path class="o" fill="#fff" d="M27-24c8-4 22-4 30 0l-2 5c-9-2-17-2-26 0z" transform="translate(4 0)"/>' : ''}</g></g></g></g>`;
+  /* piazza pigeon: the one who talks */
+  const bird = `<g class="tap" data-sc="bird"><g class="in"><g transform="translate(346 306)"><path class="l" style="stroke:#C5623C" d="M-4 0v-8M5 0v-8"/><path class="o" fill="${n ? '#8894B8' : '#AEB9C8'}" d="M-32-14c12 2 10-14 22-18 2-10 4-18 14-19 9 0 13 8 10 17 6 14-2 28-18 28-10 0-18-2-28-8z"/><path class="o" fill="#8794AA" d="M-22-15c6-12 20-14 26-8-3 10-14 14-26 8z"/><path class="o" fill="#E8B84A" d="M15-42l9 3-9 4z"/><circle cx="8" cy="-42" r="1.8" fill="#3B3129"/><path class="o" fill="${winter ? '#B5482C' : '#4E8A5A'}" d="${winter ? 'M-6-35c6 5 14 5 20 1l1 6c-7 4-15 4-22-1zM-4-30l-6 12 7 2 4-12z' : 'M1-34l7 4 7-4v9l-7-4-7 4z'}"/></g></g></g>`;
+  let wea = '';
+  if (st.wea === 'rain' || st.wea === 'storm') wea = Array.from({length: 46}, (_, i) => `<path class="l drop" style="stroke:${n ? '#B9D0EE' : '#5F8DAA'};opacity:.7;--d:${.75 + (i % 5) * .12}s;--w:${-(i * .17) % 1.4}s" d="M${(i * 47) % 800 - 130} 0l-3 13"/>`).join('');
+  if (st.wea === 'snow') wea = Array.from({length: 40}, (_, i) => `<circle class="flake" style="--d:${6 + i % 6}s;--w:${-(i * 1.3) % 9}s" cx="${(i * 53) % 800 - 150}" cy="0" r="${1.8 + i % 3}" fill="#fff" stroke="#A9BFCC" stroke-width=".8"/>`).join('');
+  if (st.wea === 'storm') wea += `<path class="o bolt" fill="#FFE07A" d="M296 70l-24 46h16l-10 40 34-54h-17l14-32z"/>`;
+  if (st.wea === 'fog') wea = [150, 190, 228, 262].map((y, i) => `<rect class="fog" style="animation-delay:${-i * 3}s" x="-600" y="${y}" width="1700" height="24" rx="12" fill="#fff" opacity=".5"/>`).join('');
+  return `<svg viewBox="0 0 480 340" focusable="false"><defs><linearGradient id="scSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient></defs><rect x="-1600" y="-200" width="3700" height="500" fill="url(#scSky)"/>${P(.3, sun)}${P(.2, clouds)}${dull ? '' : plane}${P(.1, base)}${midPart}${st.place === 'coast' ? '' : P(.03, trees)}${P(.03, land)}${balloon}${near}${season}${lemon}${car}${bird}${wea}</svg>`;
+}
+function scLines(){
+  const st = scState(), w = st.city && cityWx[geoKey(st.city)], out = [], left = Math.floor((TAKEOFF - Date.now()) / 864e5);
+  const count = left > 0 ? `باقي <b class="num">${left}</b> يوم ونطير! ✈️` : '';
+  const wl = w ? `${esc(st.city.name)} الحين <b class="num">${Math.round(w.now.t)}°</b>، ${wxInfo(w.now.code)[1]}` : '';
+  const k = calc(), tot = Number(budget.total || 0), cash = tot > 0 ? `انجمع <b class="num">${Math.min(100, Math.round(k.pool / tot * 100))}٪</b> من فلوس الرحلة 💶` : '';
+  const it = bagItems(), bag = it.length ? `شنطتك جاهزة <b class="num">${Math.round(it.filter(i => i.done).length / it.length * 100)}٪</b> 🧳` : '';
+  (tab === 'money' ? [cash, count, wl] : tab === 'tools' ? [bag, wl, count] : tab === 'route' ? [wl, count, bag] : [count, wl, cash, bag]).forEach(x => x && out.push(x));
+  return out.length ? out : ['Ciao! 🇮🇹'];
+}
+/* the gap between the header and the content, where the drawing shows through */
+const scGap = () => { const l = scLines(); return `<div class="scene-gap"><div class="sc-say" id="scSay" role="button" tabindex="0" data-act="scSay" aria-label="سالفة الحمامة">${l[scLine % l.length]}</div></div>`; };
+function scNext(){ scLine++; const e = document.getElementById('scSay'); if (!e) return; const l = scLines(); e.innerHTML = l[scLine % l.length]; e.classList.remove('swap'); void e.offsetWidth; e.classList.add('swap'); }
+function sceneSync(){
+  const el = document.getElementById('scene'); if (!el) return;
+  const st = scState(), key = [st.season, st.time, st.wea, st.place, st.home, document.documentElement.dataset.theme].join();
+  el.classList.toggle('low', !!picked && tab !== 'home');
+  if (key === scKey) return;
+  scKey = key;
+  document.documentElement.dataset.sky = st.time;
+  const g = st.time === 'night' ? (document.documentElement.dataset.theme === 'dark' ? SC_NIGHT.ground : SC_SEASON[st.season].ground) : SC_SEASON[st.season].ground;
+  document.documentElement.style.setProperty('--sc-ground', g);
+  const ng = SC_NIGHT.ground; SC_NIGHT.ground = g; el.innerHTML = scDraw(st); SC_NIGHT.ground = ng;
+}
+(function(){
+  let q = false;
+  addEventListener('scroll', () => { if (q) return; q = true; requestAnimationFrame(() => { q = false; const el = document.getElementById('scene'); if (!el) return; const y = Math.min(400, Math.max(0, scrollY)); el.style.setProperty('--sy', y); el.classList.toggle('still', scrollY > 380); }); }, {passive: true});
+  document.getElementById('scene').addEventListener('click', e => {
+    const t = e.target.closest('[data-sc]'); if (!t) return;
+    const k = t.dataset.sc, cls = k === 'car' ? 'go' : 'hop';
+    t.classList.remove(cls); void t.getBoundingClientRect(); t.classList.add(cls);
+    if (k === 'bird') scNext();
+    if (k === 'sun') burst(document.documentElement.dataset.sky === 'night' ? ['🌙','✨','🌟'] : ['☀️','🍋','🌻']);
+    if (k === 'plane') burst(['✈️','☁️','🇮🇹']);
+  });
+  setInterval(sceneSync, 60000);
+})();
 function render(){
   const app = $('#app');
   if (!app) return;
@@ -1930,7 +2110,7 @@ function render(){
   if (tab === 'bag') { tab = 'tools'; bagOpen = true; }
   if (tab === 'budget' || tab === 'mine') { moneyView = tab === 'mine' ? 'mine' : 'group'; tab = 'money'; }
   const tabLabel = (TABS.find(t => t[0] === tab) || [])[2];
-  app.innerHTML = picked ? (tab === 'home' ? '' : `<h1 class="page-title"><span class="h-ic">${ic(TAB_IC[tab])}</span>${tabLabel}</h1>`) + VIEWS[tab]() : viewWelcome();
+  app.innerHTML = picked ? (tab === 'home' ? '' : `<h1 class="page-title"><span class="h-ic">${ic(TAB_IC[tab])}</span>${tabLabel}</h1>` + scGap()) + VIEWS[tab]() : viewWelcome();
   /* floating icon-only bar: two tabs, the raised currency button in the middle, two tabs */
   const navBtn = ([k, , l]) => `<button class="nv" data-act="tab" data-v="${k}" aria-label="${l}" title="${l}" aria-current="${tab === k ? 'page' : 'false'}">${ic(TAB_IC[k])}<i class="nv-dot" aria-hidden="true"></i></button>`;
   $('#nav').innerHTML = !picked ? '' : TABS.slice(0, 2).map(navBtn).join('') + `<button class="nv-fx" id="fxFab" aria-label="محوّل العملة" title="محوّل العملة" aria-haspopup="dialog"><span>€</span></button>` + TABS.slice(2).map(navBtn).join('');
@@ -1945,6 +2125,7 @@ function render(){
   }
   if (focusKey) { const el = document.getElementById(focusKey) || document.querySelector('[name="' + focusKey + '"]'); if (el) { el.focus(); if (typed !== null) el.value = typed; } }
   applyCollapsed();
+  sceneSync();
   maybeAskNotify();
 }
 
@@ -2005,6 +2186,7 @@ document.addEventListener('click', async e => {
   const CONFIRM = {delPlace: 'تبين تحذفين هالاقتراح؟', delBag: 'تبين تحذفين هالغرض من شنطتك؟', bagReset: 'ترجعين القائمة الأساسية؟ تعديلاتك على الشنطة بتنمسح.', delItem: 'تبين تحذفين هالاقتراح من المدينة؟', delIdea: 'تبين تحذفين اقتراحك؟', delExp: 'تبين تحذفين هالمصروف؟', release: 'تبين تحررين هالاسم؟'};
   if (CONFIRM[a] && !confirm(CONFIRM[a])) return;
   if (a === 'spin') { b.classList.remove('spin'); void b.offsetWidth; b.classList.add('spin'); return; }
+  if (a === 'scSay') { scNext(); return; }
   if (a === 'tixFlip') { const tr = document.getElementById('tixTrack'); const cur = Number(tr && (tr.dataset.shown ?? tr.dataset.active)) || 0; showTicket(cur === 0 ? 1 : 0, true); return; }
   if (a === 'tipNext') { showTip(1); return; }
   if (a === 'prayCity') { prayCity = v; render(); return; }
@@ -2363,7 +2545,7 @@ async function loadCityWeather(){
       next[keys[i]] = {now: {t: d.current.temperature_2m, code: d.current.weather_code}, days};
     });
     cityWx = next;
-    if (picked && (tab === 'home' || tab === 'route')) render();
+    if (picked) render(); else sceneSync();
   } catch (e) { /* offline: weather simply stays hidden */ }
 }
 async function loadWeather(){
