@@ -2394,7 +2394,15 @@ document.addEventListener('change', async e => {
     return;
   }
   if (f === 'travelers' && isOwner) { const n = Math.round(v); if (n >= 1) { plan.travelers = n; await savePlan(); toast('تم حفظ عدد المسافرات'); } else render(); }
-  if (f === 'amount' && isOwner) { const id = e.target.dataset.id; budget.lines = budget.lines.map(l => l.id === id ? {...l, amount: v} : l); await saveBudget(); }
+  if (f === 'amount' && isOwner) {
+    /* a booking's price changed: the trip total moves by the same difference (calc() itself is untouched) */
+    const id = e.target.dataset.id; const old = budget.lines.find(l => l.id === id);
+    const diff = old ? v - Number(old.amount || 0) : 0;
+    budget.lines = budget.lines.map(l => l.id === id ? {...l, amount: v} : l);
+    if (diff) budget.total = Math.round((Number(budget.total || 0) + diff) * 100) / 100;
+    await saveBudget();
+    if (diff) toast(`المبلغ الكلي صار ${fmt(budget.total)} ريال (${diff > 0 ? '+' : '−'}${fmt(Math.abs(diff))})`);
+  }
 });
 
 document.addEventListener('submit', async e => {
