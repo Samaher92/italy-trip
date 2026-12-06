@@ -743,6 +743,27 @@ body{overflow-x:clip}
 @keyframes scFlake{from{transform:translate(0,-40px)}50%{transform:translate(22px,480px)}to{transform:translate(-8px,1000px)}}
 .stops .sec,.bag-fold{background:var(--card);border-radius:24px;box-shadow:var(--shadow)}
 .stops .sec{display:inline-flex;align-items:center;padding:6px 16px 6px 12px;border-radius:999px}
+/* road-trip card */
+.car-top{display:flex;align-items:center;gap:12px}
+.car-h{font-size:18px}
+.car-model{margin:2px 0 0;font-weight:800;color:var(--muted);direction:ltr;text-align:right;white-space:nowrap}
+.car-badge{flex:none;padding:4px 10px;border-radius:999px;background:var(--peach);color:var(--gold);font-size:12px;font-weight:900}
+.car-steps{list-style:none;margin:14px 0 0;padding:0 0 0 0;display:grid;gap:10px;position:relative}
+.car-steps li{position:relative;display:grid;gap:3px;padding:12px 14px;padding-inline-start:40px;border-radius:18px;background:var(--bg)}
+.car-steps li::before{content:"";position:absolute;inset-inline-start:15px;top:16px;width:12px;height:12px;border-radius:50%;border:2.5px solid var(--pink);background:var(--card)}
+.car-steps li:not(:last-child)::after{content:"";position:absolute;inset-inline-start:20px;top:32px;bottom:-14px;border-inline-start:2px dashed color-mix(in srgb,var(--pink) 45%,transparent)}
+.car-steps li.on{background:color-mix(in srgb,var(--c,var(--pink)) 13%,var(--card));box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c,var(--pink)) 40%,transparent)}
+.car-steps li.on::before{background:var(--pink)}
+.car-steps b{font-size:15px}
+.car-when{font-size:13px;font-weight:800;color:var(--pink)}
+.car-place{font-size:13px;color:var(--muted);line-height:1.6}
+.car-map{justify-self:start;margin-top:6px}
+.car-sim{margin:0;font-size:12px;font-weight:700;color:var(--muted)}
+.car-perks{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:7px}
+.car-perks li{display:flex;align-items:flex-start;gap:8px;font-size:14px;font-weight:700;line-height:1.5}
+.car-perks .ic{width:17px;height:17px;color:var(--green);margin-top:2px}
+.car-price{display:flex;align-items:baseline;justify-content:space-between;margin:14px 0 0;padding-top:12px;border-top:1.5px dashed var(--line);font-weight:800;color:var(--muted)}
+.car-price b{font-size:20px;font-weight:900;color:var(--ink)}
 /* pigeon on the tips card */
 .tip-wrap{position:relative;margin-top:12px}
 .tip-bird{position:absolute;left:10px;top:-65px;width:80px;height:67px;overflow:visible;cursor:pointer;z-index:2;stroke:#3B3129;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
@@ -976,6 +997,7 @@ const IC = {
   plane:'<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
   suitcase:'<rect x="5" y="7" width="14" height="13" rx="2.5"/><path d="M9 7V4.5h6V7M9.5 11v5M14.5 11v5M8.5 20v1.5M15.5 20v1.5"/>',
   pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  car:'<path d="M5 16H3.5a1 1 0 0 1-1-1v-3.2a2 2 0 0 1 .6-1.4L5.5 8l1.6-2.6A2 2 0 0 1 8.8 4.5h5.9a2 2 0 0 1 1.5.7L19 8.4l2 .8a1.5 1.5 0 0 1 1 1.4V15a1 1 0 0 1-1 1h-1.5M9 16h6"/><circle cx="7" cy="16.5" r="2"/><circle cx="17" cy="16.5" r="2"/><path d="M5.5 8h13"/>',
   ticket:'<path d="M3 9a3 3 0 0 0 0 6v2.5A1.5 1.5 0 0 0 4.5 19h15a1.5 1.5 0 0 0 1.5-1.5V15a3 3 0 0 1 0-6V6.5A1.5 1.5 0 0 0 19.5 5h-15A1.5 1.5 0 0 0 3 6.5Z"/><path d="M14 5v2.5M14 11v2M14 16.5V19"/>',
   bed:'<path d="M3 5v15M3 9h15a3 3 0 0 1 3 3v8M3 16h18M7 9v7"/><circle cx="7.5" cy="12" r="0.5"/>',
   wallet:'<path d="M19 7V5a1 1 0 0 0-1-1H5.5A2.5 2.5 0 0 0 3 6.5v11A2.5 2.5 0 0 0 5.5 20H20a1 1 0 0 0 1-1v-4"/><path d="M3 6.5A2.5 2.5 0 0 0 5.5 9H20a1 1 0 0 1 1 1v3h-3.5a2 2 0 0 0 0 4H21"/>',
@@ -1034,6 +1056,28 @@ const FLIGHTS = [
    departAt: '2027-04-29T16:10:00+02:00', arriveAt: '2027-04-29T21:55:00+03:00', durShort: '٤س ٤٥د',
    dur: '4 ساعات و45 دقيقة', stops: 'مباشرة', plane: 'إيرباص A320', bag: 'شنطتين 23 كجم', pax: ['سماهر', 'سمارا', 'منى', 'سحر']} /* سحر حجزت بحجز منفصل */
 ];
+/* road trip Milan → Florence → Rome: suggested, not booked yet (no booking numbers here: the repo is public) */
+const CAR = {model: 'Mercedes-Benz GLC', similar: 'أو مثلها (فئة UFAR)', confirmed: false, price: '٢,٨٣٠٫٨٤ ريال',
+  perks: ['إلغاء مجاني، وتقدرون تعدلون الحجز أي وقت قبل الاستلام', 'تأمين Smart Protection بدون تحمّل', 'كيلومترات مفتوحة', 'تأمين ضد الغير، ومساعدة على الطريق ٢٤ ساعة', 'شاشة ملاحة، وتشتغل مع Apple CarPlay'],
+  steps: [
+    {city: 'milan', when: 'الخميس ٢٢ أبريل، ٨:٣٠ الصبح', title: 'الاستلام من ميلانو', place: 'Piazza del Duomo', note: 'قريب من السكن، حوالي ٤٥٠ متر', map: 'https://www.google.com/maps/search/?api=1&query=Piazza+del+Duomo+Milano'},
+    {city: 'florence', when: 'قبل ما توصلون فلورنسا', title: 'الـZTL في فلورنسا', place: 'منطقة المرور المحدود', note: 'لازم السكن يسجّل لوحة السيارة قبل الوصول، وإلا فيه مخالفة.'},
+    {city: 'rome', when: 'الأحد ٢٥ أبريل، ٣:٠٠ العصر', title: 'الإرجاع في روما', place: 'محطة Roma Termini', note: 'حوالي ١.١ كم من السكن، ومفتوحة ٢٤ ساعة.', map: 'https://www.google.com/maps/search/?api=1&query=Roma+Termini'}
+  ]};
+const CAR_DAYS = {'2027-04-22': 'الاستلام ٨:٣٠ الصبح من Piazza del Duomo', '2027-04-25': 'الإرجاع ٣:٠٠ العصر في Termini'};
+function carCard(cityId){
+  return `<section class="card car-card">
+    <div class="car-top"><span class="h-ic">${ic('car')}</span><div class="grow"><h2 class="car-h">يوم السيارة 🚗</h2><p class="car-model">${esc(CAR.model)}</p><p class="car-sim">${esc(CAR.similar)}</p></div>
+      ${CAR.confirmed ? '' : '<span class="car-badge">مقترحة، لسه ما تأكدت</span>'}</div>
+    <ol class="car-steps">${CAR.steps.map(st => `<li class="${st.city === cityId ? 'on' : ''}">
+      <b>${esc(st.title)}</b><span class="car-when">${esc(st.when)}</span>
+      <span class="car-place">${esc(st.place)}، ${esc(st.note)}</span>
+      ${st.map ? `<a class="btn sm car-map" href="${st.map}" target="_blank" rel="noopener">${ic('pin')} في الخرائط</a>` : ''}
+    </li>`).join('')}</ol>
+    <ul class="car-perks">${CAR.perks.map(x => `<li>${ic('check')}<span>${esc(x)}</span></li>`).join('')}</ul>
+    <p class="car-price"><span>الإجمالي</span><b class="num">${esc(CAR.price)}</b></p>
+  </section>`;
+}
 const greetWord = () => new Date().getHours() < 12 ? 'صباح الخير' : 'مساء الخير';
 const sep = t => String(t ?? '').replace(/(\S)\s*·\s*(\S)/g, (m, a, b) => /[\u0600-\u06FF]/.test(a + b) ? a + '، ' + b : a + ' · ' + b);
 const emoOf = name => PEOPLE_EMO[PEOPLE.indexOf(name)] || '✈️';
@@ -1089,12 +1133,13 @@ const DEFAULT_TIPS = [
   {city:'إيطاليا', icon:'☕', text:'الكابتشينو بعد الظهر ما يشربونه الإيطاليين، اطلبيه الصبح بس.'}
 ];
 const DEFAULT_BUDGET = {
-  total: 41620,
+  total: 39296,
   lines: [
-    {id:'h-milan', group:'housing', label:'سكن ميلانو', amount:5316.69, paid:true},
+    {id:'h-milan', group:'housing', label:'سكن ميلانو', amount:8981.03, paid:false},
     {id:'h-florence', group:'housing', label:'سكن فلورنسا', amount:3395.14, paid:false},
-    {id:'h-rome', group:'housing', label:'سكن روما', amount:8504.60, paid:false},
-    {id:'t-return', group:'tickets', label:'طيران العودة روما ← جدة', amount:0, paid:false}
+    {id:'h-rome', group:'housing', label:'سكن روما', amount:8800.84, paid:false},
+    {id:'t-return', group:'tickets', label:'طيران العودة روما ← جدة', amount:0, paid:false},
+    {id:'c-car', group:'tickets', label:'إيجار السيارة (ميلانو ← روما)', amount:2830.84, paid:false}
   ]
 };
 const bagItems = () => { const m = mine(); return (m.bagEdited || (m.bag && m.bag.length)) ? (m.bag || []) : DEFAULT_BAG.map((t, i) => ({id: 'd' + i, t, done: false})); };
@@ -1327,6 +1372,7 @@ function todayCard(){
     <div class="today-chips">
       ${n ? `<button class="tchip" data-act="tab" data-v="route">${ic('sparkle')}<span>${ARD(n)} مقترحات</span></button>` : ''}
       <span class="tchip">${ic('route')}<span>بعدها: ${next ? esc(next.name) : 'الرجعة 🏠'}</span></span>
+      ${CAR_DAYS[romeDay()] ? `<button class="tchip" data-act="tab" data-v="route">${ic('car')}<span>${esc(CAR_DAYS[romeDay()])}</span></button>` : ''}
     </div>
     ${stayMapBtn(c) ? `<div style="margin-top:12px">${stayMapBtn(c, 'btn sm')}</div>` : ''}
   </section>`;
@@ -1620,7 +1666,7 @@ function viewBudget(){
       ? `<button class="${cls}" data-act="${act}" data-id="${esc(l.id)}" aria-pressed="${on}">${inner}</button>`
       : `<span class="${cls}">${inner}</span>`;
   };
-  const lineIc = l => /طيران|تذكر|قطار|رحلة/.test(l.label || '') ? 'ticket' : 'bed';
+  const lineIc = l => /سيار/.test(l.label || '') ? 'car' : /طيران|تذكر|قطار|رحلة/.test(l.label || '') ? 'ticket' : 'bed';
   const lineRow = l => `<div class="line">
       <span class="row-ic" style="--tint:var(--lav)">${ic(lineIc(l))}</span>
       <div class="grow"><div class="line-label">${esc(l.label)}</div><div class="line-st">${status(l, 'booked', !!l.booked, 'تم الحجز', 'لم يُحجز')}${status(l, 'paid', !!l.paid, 'تم الدفع', 'لم يُدفع')}</div></div>
@@ -1937,12 +1983,14 @@ function viewRoute(){
     ${isOwner && editingCity === c.id ? `<form class="city-edit" id="cityEditForm">
       <input type="hidden" name="id" value="${esc(c.id)}">
       <label><span>${ic('clock')} التواريخ</span><input class="in" name="dates" value="${esc(c.dates || '')}" placeholder="مثلاً: ١٧ – ٢٠ أبريل · ٣ ليالي"></label>
+      <label><span>${ic('bed')} اسم السكن</span><input class="in" name="stayName" value="${esc(stayName(c))}" placeholder="مثلاً: Casa Margarita" autocomplete="off"></label>
       <label><span>${ic('pin')} رابط خريطة السكن</span><input class="in ltr" name="stayLink" type="url" inputmode="url" autocomplete="off" value="${esc(c.stayLink || '')}" placeholder="https://maps.app.goo.gl/…"></label>
       <label class="ce-check"><input type="checkbox" name="current" ${plan.currentCity === c.id ? 'checked' : ''}><span>${ic('plane')} ثبّتي "أنتم هنا" على ${esc(c.name)}</span></label>
       <p class="hint" style="margin:-4px 0 0">"أنتم هنا" تتغيّر لحالها حسب التواريخ. علّميها بس لو تبين تثبتينها يدوي، وشيلي العلامة عشان ترجع تلقائي.</p>
       <div class="row"><button class="btn primary grow" type="submit">حفظ</button><button class="btn" type="button" data-act="cityEditCancel">إلغاء</button></div>
     </form>` : ''}
   </article>
+  ${c && CAR.steps.some(st => st.city === c.id) ? carCard(c.id) : ''}
 
   <section class="card places-card">
     <h2 data-k="sugg-${esc(c.id)}"><span class="h-ic">${ic('sparkle')}</span>المقترحات في ${esc(c.name)} <em class="h-count num">${all.length}</em></h2>
@@ -2414,6 +2462,8 @@ document.addEventListener('submit', async e => {
     if (link && !/^https?:\/\//i.test(link)) { toast('رابط الخريطة لازم يبدأ بـ https://'); return; }
     c.dates = String(fd.get('dates') || '').trim();
     c.stayLink = link;
+    const sn = String(fd.get('stayName') || '').trim();
+    if (sn && sn !== stayName(c)) c.desc = sn;
     if (fd.get('current')) plan.currentCity = c.id; else if (plan.currentCity === c.id) plan.currentCity = null;
     editingCity = null; await savePlan(); toast('انحفظت تعديلات ' + c.name);
     return;
