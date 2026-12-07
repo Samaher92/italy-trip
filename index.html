@@ -764,6 +764,53 @@ body{overflow-x:clip}
 .car-perks .ic{width:17px;height:17px;color:var(--green);margin-top:2px}
 .car-price{display:flex;align-items:baseline;justify-content:space-between;margin:14px 0 0;padding-top:12px;border-top:1.5px dashed var(--line);font-weight:800;color:var(--muted)}
 .car-price b{font-size:20px;font-weight:900;color:var(--ink)}
+/* trip wardrobe */
+.ot-fab{position:fixed;left:0;bottom:calc(118px + env(safe-area-inset-bottom));z-index:20;display:grid;justify-items:center;gap:2px;width:52px;padding:10px 4px 8px;border:0;border-radius:0 20px 20px 0;background:var(--card);color:var(--pink);box-shadow:var(--shadow);font:800 10px Tajawal,sans-serif;cursor:pointer;animation:otPeek 7s ease-in-out 3s infinite}
+.ot-fab .ic{width:24px;height:24px}
+.ot-fab:active{transform:scale(.94)}
+@keyframes otPeek{0%,88%,100%{transform:none}92%{transform:translateX(5px) rotate(-4deg)}96%{transform:translateX(2px) rotate(3deg)}}
+.ot-sheet{max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;gap:10px}
+.ot-body{overflow-y:auto;overscroll-behavior:contain;display:grid;gap:12px;padding-bottom:6px}
+.ot-days{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;margin:0 -4px;scrollbar-width:none}
+.ot-day{flex:none;display:grid;justify-items:center;width:48px;padding:6px 0 4px;border:2px solid transparent;border-radius:16px;background:color-mix(in srgb,var(--c) 14%,var(--card));color:var(--ink);font:inherit;cursor:pointer}
+.ot-day small{font-size:10px;font-weight:800;color:var(--muted)}
+.ot-day b{font-size:18px;font-weight:900}
+.ot-day i{height:14px;color:var(--green)}.ot-day i .ic{width:13px;height:13px}
+.ot-day.on{border-color:var(--c);background:var(--card);box-shadow:var(--shadow)}
+.ot-dayinfo{display:grid;gap:6px;padding:12px 14px;border-radius:18px;background:color-mix(in srgb,var(--c) 12%,var(--card));border-inline-start:4px solid var(--c)}
+.ot-dayinfo b{font-size:17px;font-weight:900}
+.ot-ev{margin-inline-start:8px;padding:2px 10px;border-radius:999px;background:var(--card);font-size:12px;font-weight:800}
+.ot-wxrow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:13px;font-weight:800;color:var(--muted)}
+.ot-wx,.ot-tip{display:inline-flex;align-items:center;gap:5px}.ot-wx b{color:var(--ink);font-size:15px}
+.ot-wxrow .ic{width:16px;height:16px;color:var(--gold)}
+.ot-h{font-size:15px;margin:4px 2px -4px}
+.ot-rack{position:relative;display:flex;flex-wrap:wrap;align-items:flex-start;gap:2px 6px;padding:8px 10px 4px}
+.ot-rack::before{content:"";position:absolute;inset:8px 6px auto;height:3px;border-radius:3px;background:color-mix(in srgb,var(--ink) 30%,transparent)}
+.ot-rack{align-items:stretch;min-height:74px}.ot-piece{display:grid;align-content:start}.ot-piece:has(.ot-shoes),.ot-piece:has(.ot-bag){align-content:end}
+.ot-g{overflow:visible}.ot-g path{stroke:#3B3129;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.ot-g .ot-hook{fill:none;stroke:color-mix(in srgb,var(--ink) 55%,transparent)}
+.ot-look{border-radius:20px;background:var(--card);box-shadow:var(--shadow);padding:4px 6px 10px}
+.ot-look-foot{display:flex;align-items:center;gap:8px;padding:0 8px}.ot-look-foot b{flex:1;font-size:15px}
+.ot-link{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:800}.ot-link .ic{width:15px;height:15px}
+.ot-empty{display:grid;justify-items:center;gap:4px;padding:22px;border:2px dashed color-mix(in srgb,var(--pink) 40%,transparent);border-radius:22px;background:var(--pink-t);color:var(--pink);font:800 16px Tajawal,sans-serif;cursor:pointer}
+.ot-empty .ic{width:34px;height:34px}.ot-empty small{font-size:12px;color:var(--muted)}
+.ot-more{justify-self:start}
+.ot-friends{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.ot-friend{flex:none;display:grid;gap:2px;min-width:150px;padding:8px;border-radius:18px;background:var(--bg)}
+.ot-who{font-size:13px;font-weight:900}.ot-friend small{font-size:12px;color:var(--muted);font-weight:700}
+.ot-pack{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:18px;background:var(--mint);font-size:14px;font-weight:800}
+.ot-pack .ic{width:17px;height:17px}
+.ot-editor{display:grid;gap:12px}
+.ot-preview{min-height:96px;border-radius:20px;background:var(--bg);display:grid;place-items:center}
+.ot-lbl{display:grid;gap:6px;font-size:13px;font-weight:800;color:var(--muted)}
+.ot-prow{display:grid;gap:8px;padding:10px;border-radius:18px;background:var(--bg)}
+.ot-ptop{display:flex;align-items:center;gap:8px}.ot-ptop select{flex:1;height:44px}
+.ot-sw{display:flex;flex-wrap:wrap;gap:7px}
+.ot-sw button{width:28px;height:28px;border-radius:50%;border:2px solid color-mix(in srgb,var(--ink) 25%,transparent);background:var(--s);cursor:pointer;padding:0}
+.ot-sw button.on{outline:3px solid var(--pink);outline-offset:2px}
+.ot-del{justify-self:center;border:0;background:none;color:var(--red);font:800 14px Tajawal,sans-serif;display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.ot-del .ic{width:16px;height:16px}
+@media (prefers-reduced-motion:reduce){.ot-fab{animation:none}}
 /* pigeon on the tips card */
 .tip-wrap{position:relative;margin-top:12px}
 .tip-bird{position:absolute;left:10px;top:-65px;width:80px;height:67px;overflow:visible;cursor:pointer;z-index:2;stroke:#3B3129;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
@@ -997,6 +1044,7 @@ const IC = {
   plane:'<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
   suitcase:'<rect x="5" y="7" width="14" height="13" rx="2.5"/><path d="M9 7V4.5h6V7M9.5 11v5M14.5 11v5M8.5 20v1.5M15.5 20v1.5"/>',
   pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  hanger:'<path d="M12 5.5a2 2 0 1 1 2 2c0 1.2-2 1.4-2 3.2M12 10.7 3 16.4c-.9.6-.5 2.1.6 2.1h16.8c1.1 0 1.5-1.5.6-2.1z"/>',
   car:'<path d="M5 16H3.5a1 1 0 0 1-1-1v-3.2a2 2 0 0 1 .6-1.4L5.5 8l1.6-2.6A2 2 0 0 1 8.8 4.5h5.9a2 2 0 0 1 1.5.7L19 8.4l2 .8a1.5 1.5 0 0 1 1 1.4V15a1 1 0 0 1-1 1h-1.5M9 16h6"/><circle cx="7" cy="16.5" r="2"/><circle cx="17" cy="16.5" r="2"/><path d="M5.5 8h13"/>',
   ticket:'<path d="M3 9a3 3 0 0 0 0 6v2.5A1.5 1.5 0 0 0 4.5 19h15a1.5 1.5 0 0 0 1.5-1.5V15a3 3 0 0 1 0-6V6.5A1.5 1.5 0 0 0 19.5 5h-15A1.5 1.5 0 0 0 3 6.5Z"/><path d="M14 5v2.5M14 11v2M14 16.5V19"/>',
   bed:'<path d="M3 5v15M3 9h15a3 3 0 0 1 3 3v8M3 16h18M7 9v7"/><circle cx="7.5" cy="12" r="0.5"/>',
@@ -2200,6 +2248,150 @@ function sceneSync(){
   });
   setInterval(sceneSync, 60000);
 })();
+/* ---------- trip wardrobe: plan each day's look, peek at the girls' looks, send the pieces to the bag ----------
+   Saved in members/{uid}.outfits = [{id, day, name, pieces:[{t, c, n}], link}]. Each member edits only her own. */
+const OT_TYPES = [['top', 'بلوزة'], ['bottom', 'بنطلون أو تنورة'], ['dress', 'فستان'], ['outer', 'جاكيت أو عباية'], ['scarf', 'طرحة أو شال'], ['shoes', 'جزمة'], ['bag', 'شنطة يد']];
+const OT_COLORS = [['#F4F0E6', 'أوف وايت'], ['#1F1F24', 'أسود'], ['#C8B49A', 'بيج'], ['#8B5E3C', 'بني'], ['#56702A', 'زيتي'], ['#9DB6C9', 'سماوي'], ['#2F4A7A', 'كحلي'], ['#C5623C', 'طوبي'], ['#E4899B', 'وردي'], ['#D9A93A', 'خردلي'], ['#7E5A9B', 'بنفسجي'], ['#B5482C', 'أحمر']];
+const OT_SHAPE = {
+  top: 'M8 17l7-4h10l7 4 4 9-6 2v17H10V28l-6-2z',
+  bottom: 'M11 14h18l2 34h-8l-3-22-3 22H9z',
+  dress: 'M14 13h12l2 9 8 25H4l8-25z',
+  outer: 'M12 13h16l6 6v31H6V19z',
+  scarf: 'M12 14c4-3 12-3 16 0 3 10 2 22-2 32h-6l2-22-6 20H8c-2-10 0-22 4-30z',
+  shoes: 'M3 46c0-6 4-9 9-9l6 5h7c7 0 11 3 11 7v2H3z',
+  bag: 'M9 29h22l3 20H6z'
+};
+const OT_TYPICAL = {milan: [18, 8], florence: [20, 9], rome: [21, 11]};
+const OT_EVENTS = {'2027-04-17': 'يوم الوصول ✈️', '2027-04-18': 'زيارة الدومو', '2027-04-19': 'بحيرة كومو 🏞️', '2027-04-22': 'يوم السيارة 🚗', '2027-04-25': 'نوصل روما', '2027-04-29': 'يوم الرجعة 🏠'};
+const OT_DAYS = Array.from({length: 13}, (_, i) => `2027-04-${String(17 + i).padStart(2, '0')}`);
+const OT_WD = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
+let otDay = null, otEdit = null;
+const otName = t => (OT_TYPES.find(x => x[0] === t) || OT_TYPES[0])[1];
+const otColorName = c => (OT_COLORS.find(x => x[0] === c) || [, ''])[1];
+function otCity(d){ return plan.cities.filter(c => tripDays(c).includes(d)).pop() || plan.cities[d < OT_DAYS[3] ? 0 : plan.cities.length - 1]; }
+function garment(p, size = 46){
+  const hangs = p.t !== 'shoes' && p.t !== 'bag';
+  return `<svg class="ot-g ot-${p.t}" viewBox="0 0 40 52" width="${size}" height="${size * 1.3}" aria-hidden="true">
+    ${hangs ? '<path class="ot-hook" d="M20 2.5a2.6 2.6 0 1 1 2.6 2.6c0 1.6-2.6 1.8-2.6 4.2M7 15l13-5.8L33 15"/>' : ''}
+    ${p.t === 'bag' ? '<path class="ot-hook" d="M14 29c0-9 12-9 12 0"/>' : ''}
+    <path d="${OT_SHAPE[p.t] || OT_SHAPE.top}" fill="${esc(p.c)}"/>
+    ${p.t === 'outer' ? '<path class="ot-hook" d="M20 13v37"/>' : ''}
+  </svg>`;
+}
+const otRack = (pieces, size) => `<div class="ot-rack">${(pieces || []).map(p => `<span class="ot-piece" title="${esc(p.n || otName(p.t))}">${garment(p, size)}</span>`).join('')}</div>`;
+function otWx(d, c){
+  const k = c && geoKey(c), f = k && cityWx[k] && cityWx[k].days[d];
+  const [mx, mn] = f ? [Math.round(f.max), Math.round(f.min)] : (OT_TYPICAL[k] || [19, 9]);
+  const wet = f && ['rain', 'storm'].includes(wxInfo(f.code)[0]);
+  const tip = mx < 16 ? 'جاكيت دافي' : mx < 22 ? 'جاكيت خفيف أو كارديقان' : 'خفيف ومريح';
+  return `<span class="ot-wx">${ic(f ? wxInfo(f.code)[0] : 'sun')}<b class="num">${mx}°</b><small class="num">${mn}°</small>${f ? '' : '<small>(معدل أبريل)</small>'}</span><span class="ot-tip">${ic('sparkle')}${tip}${wet ? '، ولا تنسين المظلة ☔' : ''}</span>`;
+}
+function otBodyHTML(){
+  if (!otDay) otDay = OT_DAYS.includes(romeDay()) ? romeDay() : OT_DAYS[0];
+  const c = otCity(otDay), mineOt = (mine().outfits || []).filter(o => o.day === otDay);
+  const others = Object.entries(members).filter(([id, m]) => id !== me && m && m.name).flatMap(([id, m]) => (m.outfits || []).filter(o => o.day === otDay).map(o => ({o, who: m.name})));
+  const all = mine().outfits || [];
+  const days = OT_DAYS.map(d => { const dc = otCity(d), n = all.filter(o => o.day === d).length; const dt = new Date(d + 'T12:00:00Z');
+    return `<button class="ot-day${d === otDay ? ' on' : ''}" data-ot="day" data-v="${d}" style="--c:${cityColor(dc)}"><small>${OT_WD[dt.getUTCDay()]}</small><b class="num">${ARD(+d.slice(8))}</b><i>${n ? ic('check') : ''}</i></button>`; }).join('');
+  const myCards = mineOt.map(o => `<article class="ot-look">
+      ${otRack(o.pieces, 44)}
+      <div class="ot-look-foot"><b>${esc(o.name || 'إطلالتي')}</b>${o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener" class="ot-link">${ic('camera')} الصورة</a>` : ''}<button class="ibtn" data-ot="edit" data-v="${esc(o.id)}" aria-label="تعديل الإطلالة">${ic('pen')}</button></div>
+    </article>`).join('');
+  return `
+    <div class="ot-days" role="tablist" aria-label="أيام الرحلة">${days}</div>
+    <div class="ot-dayinfo" style="--c:${cityColor(c)}">
+      <div><b>${esc(c ? c.name : '')}</b>${OT_EVENTS[otDay] ? `<span class="ot-ev">${esc(OT_EVENTS[otDay])}</span>` : ''}</div>
+      <div class="ot-wxrow">${otWx(otDay, c)}</div>
+    </div>
+    ${otEdit ? otEditorHTML() : `
+      <h3 class="ot-h">إطلالتي</h3>
+      ${myCards || `<button class="ot-empty" data-ot="new">${ic('hanger')}<span>نسّقي إطلالة لهاليوم</span><small>قطعة قطعة، وبألوانها</small></button>`}
+      ${myCards ? `<button class="btn sm ot-more" data-ot="new">${ic('sparkle')} إطلالة ثانية لنفس اليوم</button>` : ''}
+      <h3 class="ot-h">البنات في هاليوم</h3>
+      ${others.length ? `<div class="ot-friends">${others.map(({o, who}) => `<div class="ot-friend"><span class="ot-who">${emoOf(who)} ${esc(who)}</span>${otRack(o.pieces, 30)}<small>${esc(o.name || '')}</small></div>`).join('')}</div>` : '<p class="hint" style="margin:0">ما نسّقت أحد لهاليوم للحين. كوني أول وحدة 😉</p>'}
+      ${otPackHTML()}`}`;
+}
+function otEditorHTML(){
+  const o = otEdit;
+  return `<div class="ot-editor">
+    <div class="ot-preview">${o.pieces.length ? otRack(o.pieces, 52) : `<p class="hint">ضيفي أول قطعة، وبتطلع هنا معلّقة 👇</p>`}</div>
+    <label class="ot-lbl">اسم اللوك<input class="in" data-otf="name" value="${esc(o.name || '')}" placeholder="مثلاً: لوك الدومو ✨" maxlength="40"></label>
+    ${o.pieces.map((p, i) => `<div class="ot-prow">
+      <div class="ot-ptop">${garment(p, 34)}
+        <select class="in" data-otp="${i}" data-k="t" aria-label="نوع القطعة">${OT_TYPES.map(([k, l]) => `<option value="${k}"${k === p.t ? ' selected' : ''}>${l}</option>`).join('')}</select>
+        <button class="ibtn" data-ot="delp" data-v="${i}" aria-label="شيلي القطعة">${ic('trash')}</button></div>
+      <input class="in" data-otp="${i}" data-k="n" value="${esc(p.n || '')}" placeholder="وصف اختياري: بلوزة كتان، سنيكرز…" maxlength="40">
+      <div class="ot-sw" role="radiogroup" aria-label="اللون">${OT_COLORS.map(([hx, nm]) => `<button class="${hx === p.c ? 'on' : ''}" style="--s:${hx}" data-ot="color" data-v="${i}" data-c="${hx}" aria-label="${nm}" aria-pressed="${hx === p.c}"></button>`).join('')}</div>
+    </div>`).join('')}
+    <button class="btn sm" data-ot="addp">${ic('sparkle')} قطعة جديدة</button>
+    <label class="ot-lbl">رابط صورة للإلهام (اختياري)<input class="in ltr" data-otf="link" type="url" value="${esc(o.link || '')}" placeholder="https://pin.it/…"></label>
+    <div class="row"><button class="btn primary grow" data-ot="save">احفظي الإطلالة</button><button class="btn" data-ot="cancel">إلغاء</button></div>
+    ${(mine().outfits || []).some(x => x.id === o.id) ? `<button class="ot-del" data-ot="del">${ic('trash')} احذفي الإطلالة</button>` : ''}
+  </div>`;
+}
+function otPieces(){
+  const seen = new Map();
+  (mine().outfits || []).forEach(o => (o.pieces || []).forEach(p => { const label = p.n ? p.n : `${otName(p.t)} ${otColorName(p.c)}`.trim(); if (!seen.has(label)) seen.set(label, p); }));
+  return [...seen.keys()];
+}
+function otPackHTML(){
+  const n = otPieces().length; if (!n) return '';
+  return `<div class="ot-pack"><span>${ic('suitcase')} عندك <b class="num">${ARD(n)}</b> قطعة في كل إطلالاتك</span><button class="btn sm primary" data-ot="pack">ضيفيها لشنطتي</button></div>`;
+}
+function otRender(){ const b = $('#otBody'); if (b) { const y = b.scrollTop; b.innerHTML = otBodyHTML(); b.scrollTop = y; const on = b.querySelector('.ot-day.on'); if (on && !otRender.scrolled) { on.scrollIntoView({inline: 'center', block: 'nearest'}); otRender.scrolled = true; } } }
+function otOpen(on){
+  buildOt();
+  $('#otSheet').hidden = $('#otBack').hidden = !on;
+  if (on) { otRender.scrolled = false; otRender(); $('#otSheet').focus({preventScroll: true}); } else { otEdit = null; }
+}
+function buildOt(){
+  if ($('#otSheet')) return;
+  document.body.insertAdjacentHTML('beforeend', `
+  <button class="ot-fab" id="otFab" aria-label="خزانة الرحلة: إطلالاتي" hidden>${ic('hanger')}<span>إطلالتي</span></button>
+  <div class="fx-back" id="otBack" hidden></div>
+  <div class="fx-sheet ot-sheet" id="otSheet" role="dialog" aria-modal="true" aria-labelledby="otTitle" tabindex="-1" hidden>
+    <div class="row" style="justify-content:space-between"><h2 id="otTitle"><span class="h-ic">${ic('hanger')}</span>خزانة الرحلة</h2><button class="icon-btn" id="otClose" aria-label="إغلاق" style="box-shadow:none;background:var(--pink-t)">${ic('x')}</button></div>
+    <div class="ot-body" id="otBody"></div>
+  </div>`);
+  $('#otFab').addEventListener('click', () => otOpen(true));
+  $('#otClose').addEventListener('click', () => otOpen(false));
+  $('#otBack').addEventListener('click', () => otOpen(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#otSheet').hidden) otOpen(false); });
+  $('#otSheet').addEventListener('input', e => {
+    if (!otEdit) return; const t = e.target;
+    if (t.dataset.otf) otEdit[t.dataset.otf] = t.value;
+    if (t.dataset.otp !== undefined) { const p = otEdit.pieces[+t.dataset.otp]; if (p) { p[t.dataset.k] = t.value; if (t.dataset.k === 't') otRender(); } }
+  });
+  $('#otSheet').addEventListener('click', async e => {
+    const b = e.target.closest('[data-ot]'); if (!b) return;
+    const a = b.dataset.ot, v = b.dataset.v;
+    if (a === 'day') { otDay = v; otEdit = null; otRender(); return; }
+    if (a === 'new') { otEdit = {id: uid(), day: otDay, name: '', pieces: [{t: 'top', c: OT_COLORS[0][0], n: ''}, {t: 'bottom', c: OT_COLORS[6][0], n: ''}, {t: 'shoes', c: OT_COLORS[0][0], n: ''}], link: ''}; otRender(); return; }
+    if (a === 'edit') { const o = (mine().outfits || []).find(x => x.id === v); if (o) { otEdit = structuredClone(o); otRender(); } return; }
+    if (a === 'cancel') { otEdit = null; otRender(); return; }
+    if (a === 'addp') { otEdit.pieces.push({t: 'outer', c: OT_COLORS[2][0], n: ''}); otRender(); return; }
+    if (a === 'delp') { otEdit.pieces.splice(+v, 1); otRender(); return; }
+    if (a === 'color') { const p = otEdit.pieces[+v]; if (p) { p.c = b.dataset.c; otRender(); } return; }
+    if (a === 'save' || a === 'del') {
+      if (!me) { toast('ما قدرنا نعرف حسابك، حدّثي الصفحة'); return; }
+      if (a === 'save' && otEdit.link && !/^https:\/\//i.test(otEdit.link)) { toast('الرابط لازم يبدأ بـ https://'); return; }
+      if (a === 'del' && !confirm('تبين تحذفين هالإطلالة؟')) return;
+      const rest = (mine().outfits || []).filter(x => x.id !== otEdit.id);
+      const clean = {...otEdit, name: String(otEdit.name || '').trim(), link: String(otEdit.link || '').trim(), pieces: otEdit.pieces.map(p => ({t: p.t, c: p.c, n: String(p.n || '').trim()}))};
+      await saveMine({outfits: a === 'save' ? [...rest, clean] : rest});
+      otEdit = null; otRender();
+      if (a === 'save') { burst(['👗', '✨', '🇮🇹']); toast('انحفظت إطلالتك'); }
+      return;
+    }
+    if (a === 'pack') {
+      const have = new Set(bagItems().map(i => i.t)); const add = otPieces().filter(t => !have.has(t));
+      if (!add.length) { toast('كل قطعك موجودة في شنطتك أصلاً 🧳'); return; }
+      await saveMine({bag: [...bagItems(), ...add.map(t => ({id: uid(), t, done: false, cat: 'ملابس'}))], bagEdited: true});
+      otRender(); toast(`انضافت ${ARD(add.length)} قطعة لقسم الملابس في شنطتك`);
+    }
+  });
+}
+function otSync(){ buildOt(); $('#otFab').hidden = !picked; if (!picked && !$('#otSheet').hidden) otOpen(false); else if (!$('#otSheet').hidden && !otEdit) otRender(); }
 function render(){
   const app = $('#app');
   if (!app) return;
@@ -2215,6 +2407,7 @@ function render(){
   $('#nav').innerHTML = !picked ? '' : TABS.slice(0, 2).map(navBtn).join('') + `<button class="nv-fx" id="fxFab" aria-label="محوّل العملة" title="محوّل العملة" aria-haspopup="dialog"><span>€</span></button>` + TABS.slice(2).map(navBtn).join('');
   tickCd();
   fxSync();
+  otSync();
   if (document.getElementById('tipBox')) startTipTimer(); else clearInterval(tipTimer);
   if (document.getElementById('qDial')) drawQibla();
   const tr = document.getElementById('tixTrack');
