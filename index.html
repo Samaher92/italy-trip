@@ -810,6 +810,16 @@ body{overflow-x:clip}
 .ot-sw button.on{outline:3px solid var(--pink);outline-offset:2px}
 .ot-del{justify-self:center;border:0;background:none;color:var(--red);font:800 14px Tajawal,sans-serif;display:inline-flex;gap:6px;align-items:center;cursor:pointer}
 .ot-del .ic{width:16px;height:16px}
+.ot-photos{display:flex;gap:8px;overflow-x:auto;padding:8px 8px 0}
+.ot-photo{width:96px;height:128px;object-fit:cover;border-radius:16px;background:var(--bg);flex:none;cursor:zoom-in;border:2px solid var(--card);box-shadow:var(--shadow)}
+.ot-photos.sm{padding:0}.ot-photo.sm{width:64px;height:84px;border-radius:12px}
+.ot-photos.ed{padding:0;align-items:center}
+.ot-ph{position:relative;flex:none}.ot-ph button{position:absolute;top:-6px;inset-inline-end:-6px;width:26px;height:26px;border-radius:50%;border:0;background:var(--ink);color:var(--card);display:grid;place-items:center;cursor:pointer}.ot-ph button .ic{width:14px;height:14px}
+.ot-addph{flex:none;width:96px;height:128px;border-radius:16px;border:2px dashed color-mix(in srgb,var(--pink) 45%,transparent);background:var(--pink-t);color:var(--pink);display:grid;place-content:center;justify-items:center;gap:4px;cursor:pointer;font-size:13px;font-weight:800}
+.ot-addph .ic{width:26px;height:26px}
+.ot-zoom{position:fixed;inset:0;z-index:60;background:rgba(10,10,10,.85);display:grid;place-items:center;padding:20px}
+.ot-zoom img{max-width:100%;max-height:86vh;border-radius:18px}
+.ot-zoom .icon-btn{position:absolute;top:calc(16px + env(safe-area-inset-top));right:16px}
 @media (prefers-reduced-motion:reduce){.ot-fab{animation:none}}
 /* pigeon on the tips card */
 .tip-wrap{position:relative;margin-top:12px}
@@ -933,7 +943,7 @@ window.claude = { use: async (n) => (await window.__fbReady)[n] };
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInAnonymously, signInWithPopup, GoogleAuthProvider } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import { initializeFirestore, persistentLocalCache, getFirestore, doc, collection, onSnapshot, setDoc } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import { initializeFirestore, persistentLocalCache, getFirestore, doc, collection, onSnapshot, setDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 const OWNER_EMAIL = 'd.a.samaher@gmail.com';
 const firebaseConfig = {
@@ -954,7 +964,7 @@ const first = await new Promise(res => { const un = onAuthStateChanged(auth, u =
 const cur = first || (await signInAnonymously(auth)).user;
 
 const db = {
-  doc: p => { const ref = doc(fs, p); return { onSnapshot: cb => onSnapshot(ref, cb), set: d => setDoc(ref, d) }; },
+  doc: p => { const ref = doc(fs, p); return { onSnapshot: cb => onSnapshot(ref, cb), set: d => setDoc(ref, d), del: () => deleteDoc(ref) }; },
   collection: n => { const ref = collection(fs, n); return { onSnapshot: cb => onSnapshot(ref, cb) }; }
 };
 const user = {
@@ -2289,11 +2299,12 @@ function otWx(d, c){
 function otBodyHTML(){
   if (!otDay) otDay = OT_DAYS.includes(romeDay()) ? romeDay() : OT_DAYS[0];
   const c = otCity(otDay), mineOt = (mine().outfits || []).filter(o => o.day === otDay);
-  const others = Object.entries(members).filter(([id, m]) => id !== me && m && m.name).flatMap(([id, m]) => (m.outfits || []).filter(o => o.day === otDay).map(o => ({o, who: m.name})));
+  const others = Object.entries(members).filter(([id, m]) => id !== me && m && m.name).flatMap(([id, m]) => (m.outfits || []).filter(o => o.day === otDay).map(o => ({o, who: m.name, uid: id})));
   const all = mine().outfits || [];
   const days = OT_DAYS.map(d => { const dc = otCity(d), n = all.filter(o => o.day === d).length; const dt = new Date(d + 'T12:00:00Z');
     return `<button class="ot-day${d === otDay ? ' on' : ''}" data-ot="day" data-v="${d}" style="--c:${cityColor(dc)}"><small>${OT_WD[dt.getUTCDay()]}</small><b class="num">${ARD(+d.slice(8))}</b><i>${n ? ic('check') : ''}</i></button>`; }).join('');
   const myCards = mineOt.map(o => `<article class="ot-look">
+      ${(o.photos || []).length ? `<div class="ot-photos">${otPhotos(me, o.photos)}</div>` : ''}
       ${otRack(o.pieces, 44)}
       <div class="ot-look-foot"><b>${esc(o.name || 'إطلالتي')}</b>${o.link ? `<a href="${esc(o.link)}" target="_blank" rel="noopener" class="ot-link">${ic('camera')} الصورة</a>` : ''}<button class="ibtn" data-ot="edit" data-v="${esc(o.id)}" aria-label="تعديل الإطلالة">${ic('pen')}</button></div>
     </article>`).join('');
@@ -2308,7 +2319,7 @@ function otBodyHTML(){
       ${myCards || `<button class="ot-empty" data-ot="new">${ic('hanger')}<span>نسّقي إطلالة لهاليوم</span><small>قطعة قطعة، وبألوانها</small></button>`}
       ${myCards ? `<button class="btn sm ot-more" data-ot="new">${ic('sparkle')} إطلالة ثانية لنفس اليوم</button>` : ''}
       <h3 class="ot-h">البنات في هاليوم</h3>
-      ${others.length ? `<div class="ot-friends">${others.map(({o, who}) => `<div class="ot-friend"><span class="ot-who">${emoOf(who)} ${esc(who)}</span>${otRack(o.pieces, 30)}<small>${esc(o.name || '')}</small></div>`).join('')}</div>` : '<p class="hint" style="margin:0">ما نسّقت أحد لهاليوم للحين. كوني أول وحدة 😉</p>'}
+      ${others.length ? `<div class="ot-friends">${others.map(({o, who, uid: fu}) => `<div class="ot-friend"><span class="ot-who">${emoOf(who)} ${esc(who)}</span>${(o.photos || []).length ? `<div class="ot-photos sm">${otPhotos(fu, o.photos, 'ot-photo sm')}</div>` : ''}${otRack(o.pieces, 30)}<small>${esc(o.name || '')}</small></div>`).join('')}</div>` : '<p class="hint" style="margin:0">ما نسّقت أحد لهاليوم للحين. كوني أول وحدة 😉</p>'}
       ${otPackHTML()}`}`;
 }
 function otEditorHTML(){
@@ -2324,6 +2335,12 @@ function otEditorHTML(){
       <div class="ot-sw" role="radiogroup" aria-label="اللون">${OT_COLORS.map(([hx, nm]) => `<button class="${hx === p.c ? 'on' : ''}" style="--s:${hx}" data-ot="color" data-v="${i}" data-c="${hx}" aria-label="${nm}" aria-pressed="${hx === p.c}"></button>`).join('')}</div>
     </div>`).join('')}
     <button class="btn sm" data-ot="addp">${ic('sparkle')} قطعة جديدة</button>
+    <div class="ot-lbl">صور اللوك (لين ${ARD(OT_MAX_PHOTOS)})
+      <div class="ot-photos ed">
+        ${(o.photos || []).map(pid => `<span class="ot-ph"><img class="ot-photo" data-otimg="${esc(me)}/${esc(pid)}" alt="صورة"><button data-ot="delph" data-v="${esc(pid)}" aria-label="شيلي الصورة">${ic('x')}</button></span>`).join('')}
+        ${(o.newPhotos || []).map((src, i) => `<span class="ot-ph"><img class="ot-photo" src="${src}" alt="صورة جديدة"><button data-ot="delnew" data-v="${i}" aria-label="شيلي الصورة">${ic('x')}</button></span>`).join('')}
+        ${((o.photos || []).length + (o.newPhotos || []).length) < OT_MAX_PHOTOS ? `<label class="ot-addph">${ic('camera')}<span>صورة</span><input type="file" accept="image/*" data-ot-file hidden></label>` : ''}
+      </div></div>
     <label class="ot-lbl">رابط صورة للإلهام (اختياري)<input class="in ltr" data-otf="link" type="url" value="${esc(o.link || '')}" placeholder="https://pin.it/…"></label>
     <div class="row"><button class="btn primary grow" data-ot="save">احفظي الإطلالة</button><button class="btn" data-ot="cancel">إلغاء</button></div>
     ${(mine().outfits || []).some(x => x.id === o.id) ? `<button class="ot-del" data-ot="del">${ic('trash')} احذفي الإطلالة</button>` : ''}
@@ -2338,7 +2355,44 @@ function otPackHTML(){
   const n = otPieces().length; if (!n) return '';
   return `<div class="ot-pack"><span>${ic('suitcase')} عندك <b class="num">${ARD(n)}</b> قطعة في كل إطلالاتك</span><button class="btn sm primary" data-ot="pack">ضيفيها لشنطتي</button></div>`;
 }
-function otRender(){ const b = $('#otBody'); if (b) { const y = b.scrollTop; b.innerHTML = otBodyHTML(); b.scrollTop = y; const on = b.querySelector('.ot-day.on'); if (on && !otRender.scrolled) { on.scrollIntoView({inline: 'center', block: 'nearest'}); otRender.scrolled = true; } } }
+/* outfit photos: shrunk on the phone (max 900px JPEG), one Firestore doc each at members/{uid}/photos/{pid} */
+const OT_MAX_PHOTOS = 3;
+const otImg = {}, otImgLoading = {};
+function otShrink(file){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file); const im = new Image();
+    im.onload = () => {
+      URL.revokeObjectURL(url);
+      let w = im.naturalWidth, h = im.naturalHeight; const k = Math.min(1, 900 / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k);
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(im, 0, 0, w, h);
+      let q = .78, out = cv.toDataURL('image/jpeg', q);
+      while (out.length > 380000 && q > .35) { q -= .1; out = cv.toDataURL('image/jpeg', q); }
+      out.length > 395000 ? rej(new Error('big')) : res(out);
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('read')); };
+    im.src = url;
+  });
+}
+function otLoadImgs(root){
+  if (!db) return;
+  root.querySelectorAll('img[data-otimg]').forEach(el => {
+    const key = el.dataset.otimg; if (otImg[key]) { el.src = otImg[key]; return; }
+    if (otImgLoading[key]) return; otImgLoading[key] = true;
+    const [u, pid] = key.split('/');
+    let un = null;
+    un = db.doc(`members/${u}/photos/${pid}`).onSnapshot(sn => {
+      const d = val(sn); if (d && d.img) { otImg[key] = d.img; document.querySelectorAll(`img[data-otimg="${key}"]`).forEach(x => { x.src = d.img; }); }
+      if (typeof un === 'function') un();
+    });
+  });
+}
+const otPhotos = (u, list, cls = 'ot-photo') => (list || []).map(pid => `<img class="${cls}" data-otimg="${esc(u)}/${esc(pid)}" alt="صورة اللوك" data-ot="zoom">`).join('');
+function otZoom(src){
+  if (!src) return;
+  const z = document.createElement('div'); z.className = 'ot-zoom'; z.innerHTML = `<img src="${src}" alt="صورة اللوك"><button class="icon-btn" aria-label="إغلاق">${ic('x')}</button>`;
+  z.addEventListener('click', () => z.remove()); document.body.appendChild(z);
+}
+function otRender(){ const b = $('#otBody'); if (b) { const y = b.scrollTop; b.innerHTML = otBodyHTML(); b.scrollTop = y; otLoadImgs(b); const on = b.querySelector('.ot-day.on'); if (on && !otRender.scrolled) { on.scrollIntoView({inline: 'center', block: 'nearest'}); otRender.scrolled = true; } } }
 function otOpen(on){
   buildOt();
   $('#otSheet').hidden = $('#otBack').hidden = !on;
@@ -2357,6 +2411,11 @@ function buildOt(){
   $('#otClose').addEventListener('click', () => otOpen(false));
   $('#otBack').addEventListener('click', () => otOpen(false));
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#otSheet').hidden) otOpen(false); });
+  $('#otSheet').addEventListener('change', async e => {
+    const t = e.target; if (!t.matches('[data-ot-file]') || !otEdit || !t.files || !t.files[0]) return;
+    try { const src = await otShrink(t.files[0]); otEdit.newPhotos = [...(otEdit.newPhotos || []), src]; otRender(); }
+    catch (_) { toast('ما قدرنا نقرا الصورة، جربي صورة ثانية'); }
+  });
   $('#otSheet').addEventListener('input', e => {
     if (!otEdit) return; const t = e.target;
     if (t.dataset.otf) otEdit[t.dataset.otf] = t.value;
@@ -2372,12 +2431,23 @@ function buildOt(){
     if (a === 'addp') { otEdit.pieces.push({t: 'outer', c: OT_COLORS[2][0], n: ''}); otRender(); return; }
     if (a === 'delp') { otEdit.pieces.splice(+v, 1); otRender(); return; }
     if (a === 'color') { const p = otEdit.pieces[+v]; if (p) { p.c = b.dataset.c; otRender(); } return; }
+    if (a === 'zoom') { otZoom(b.getAttribute('src')); return; }
+    if (a === 'delph') { otEdit.photos = (otEdit.photos || []).filter(x => x !== v); otRender(); return; }
+    if (a === 'delnew') { otEdit.newPhotos.splice(+v, 1); otRender(); return; }
     if (a === 'save' || a === 'del') {
       if (!me) { toast('ما قدرنا نعرف حسابك، حدّثي الصفحة'); return; }
       if (a === 'save' && otEdit.link && !/^https:\/\//i.test(otEdit.link)) { toast('الرابط لازم يبدأ بـ https://'); return; }
       if (a === 'del' && !confirm('تبين تحذفين هالإطلالة؟')) return;
       const rest = (mine().outfits || []).filter(x => x.id !== otEdit.id);
-      const clean = {...otEdit, name: String(otEdit.name || '').trim(), link: String(otEdit.link || '').trim(), pieces: otEdit.pieces.map(p => ({t: p.t, c: p.c, n: String(p.n || '').trim()}))};
+      const before = ((mine().outfits || []).find(x => x.id === otEdit.id) || {}).photos || [];
+      let photos = a === 'save' ? [...(otEdit.photos || [])] : [];
+      if (a === 'save' && (otEdit.newPhotos || []).length) {
+        toast('نرفع الصور…');
+        for (const src of otEdit.newPhotos) { const pid = uid(); try { await db.doc(`members/${me}/photos/${pid}`).set({img: src, day: otEdit.day, at: Date.now()}); otImg[`${me}/${pid}`] = src; photos.push(pid); } catch (_) { toast('صورة ما انرفعت، جربي مرة ثانية'); } }
+      }
+      for (const pid of before.filter(x => !photos.includes(x))) { try { const d = db.doc(`members/${me}/photos/${pid}`); if (d.del) await d.del(); } catch (_) {} }
+      const {newPhotos, ...base} = otEdit;
+      const clean = {...base, photos, name: String(otEdit.name || '').trim(), link: String(otEdit.link || '').trim(), pieces: otEdit.pieces.map(p => ({t: p.t, c: p.c, n: String(p.n || '').trim()}))};
       await saveMine({outfits: a === 'save' ? [...rest, clean] : rest});
       otEdit = null; otRender();
       if (a === 'save') { burst(['👗', '✨', '🇮🇹']); toast('انحفظت إطلالتك'); }
