@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>روضة ٢٠٢٧</title>
+<meta name="claude:search" content="An interactive Arabic vision board for the year 2027, drawn as a Najdi desert meadow after rain. Each dream is planted as a seed and its wildflower grows as steps are ticked off; the sky follows the real hour and moon. Includes a drag-to-arrange photo collage, a twelve-month plan, small wins that become butterflies, and a sealed letter for the end of the year. Also: goal tracker, goals garden, mood board.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rakkas&family=Readex+Pro:wght@400;600&display=swap">
+<style>
+:root{--meadow:#2b6636;--ink:#1d2416;--paper:#fffdf7;--sand:#e5a96f;--violet:#4b3a8c;--poppy:#d92b23}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:var(--meadow);color:var(--ink);font:16px/1.65 "Readex Pro",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Rakkas,"Readex Pro",serif;font-weight:400;line-height:1.1;margin:0}
+h2{font-size:clamp(34px,5.5vw,50px)}
+p{margin:0;max-width:60ch}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid #ffd93b;outline-offset:3px}
+.btn{min-height:44px;padding:8px 20px;border-radius:99px;background:var(--paper);color:var(--ink);font-weight:600}
+.btn:hover{background:#ffe77a}
+.btn.hot{background:var(--poppy);color:#fff}.btn.hot:hover{background:#b81d17}
+.btn.line{background:none;box-shadow:inset 0 0 0 2px currentColor;color:inherit}
+.btn.line:hover{background:#ffffff26}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.band{padding:clamp(36px,6vw,76px) max(16px,calc(50vw - 620px))}
+.band>.head{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:end;margin-bottom:26px}
+.head p{margin-top:6px}
+/* hero */
+#hero{position:relative;height:clamp(540px,82vh,780px);color:#fff;overflow:hidden;background:#1f78bd}
+#sky{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+#top{position:relative;pointer-events:none;padding:clamp(20px,4vw,44px) max(16px,calc(50vw - 620px)) 0;text-align:center}
+#top>*{pointer-events:auto}
+h1{font-size:clamp(50px,10vw,92px)}
+#left{margin:4px auto 12px;font-weight:600}
+#word{min-height:44px;padding:4px 20px;border-radius:99px;background:#0b123866;color:#fff;font-weight:600}
+#word.set{background:none;font:400 clamp(28px,5vw,42px)/1.2 Rakkas,serif}
+#spots button{position:absolute;transform:translate(-50%,-100%);border-radius:20px}
+#spots span{position:absolute;top:100%;left:50%;transform:translateX(-50%);width:max-content;max-width:130px;padding:2px 10px;border-radius:12px;background:#fffdf7;color:var(--ink);font-size:13px;line-height:1.5;opacity:0;pointer-events:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#spots.few span,#spots button:hover span,#spots button:focus-visible span{opacity:1}
+#spots button:hover{z-index:3}
+#ctl{background:var(--meadow);color:#fff;padding:14px max(16px,calc(50vw - 620px)) 10px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+#ctl label{display:flex;gap:12px;align-items:center;flex:1 1 300px}
+#clock{min-width:5.2em}
+input[type=range]{flex:1;height:44px;accent-color:#ffd93b}
+/* seeds */
+#seeds{background:var(--meadow);color:#fff}
+#packs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.pack{display:block;text-align:center;border-radius:6px;overflow:hidden;color:var(--ink);background:var(--paper);transition:transform .25s;box-shadow:0 5px 0 #0003}
+.pack:hover{transform:translateY(-8px) rotate(-2deg)}
+.pack i{display:block;height:13px;background:repeating-linear-gradient(90deg,#0002 0 2px,#0000 2px 7px)}
+.pack canvas{display:block;width:100%;height:150px}
+.pack b{display:block;font:400 26px/1.1 Rakkas,serif;padding:12px 6px 0}
+.pack small{display:block;font-size:14px;padding:2px 6px 14px}
+/* board */
+#board{background:var(--sand)}
+#wall{position:relative;transition:height .3s}
+.card{position:absolute;top:0;left:0;text-align:center;background:var(--paper);border-radius:4px;padding:9px;box-shadow:0 4px 0 #5a2d0f33;transition:transform .35s cubic-bezier(.2,.9,.3,1.2);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.card img,.card canvas{display:block;width:100%;aspect-ratio:1/1.05;object-fit:cover;border-radius:2px;pointer-events:none}
+.card.pic img{aspect-ratio:4/5}
+.card b{display:block;padding:10px 4px 2px;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+.card small{display:block;font-size:13px;padding-bottom:4px}
+.card.drag{transition:none;z-index:9;box-shadow:0 18px 0 #5a2d0f33;cursor:grabbing}
+.card.word{font:400 clamp(30px,5vw,46px)/1.15 Rakkas,serif;padding:30px 12px;color:#fff;overflow-wrap:anywhere}
+.bar{display:block;height:8px;margin:6px 4px;border-radius:9px;background:#0000001c;overflow:hidden}
+.bar i{display:block;height:100%;background:#35813f;border-radius:9px}
+.stamp{position:absolute;top:18px;left:4px;transform:rotate(-14deg);background:var(--poppy);color:#fff;font:400 22px/1 Rakkas,serif;padding:8px 14px;border-radius:5px}
+.none{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:760px;margin:auto}
+.none button{min-height:200px;padding:14px;border:3px dashed #7a431d;border-radius:6px;font-weight:600;color:#4d270d}
+.none button:hover{background:#ffffff4d}
+.none button:nth-child(2){transform:rotate(2deg) translateY(12px)}.none button:nth-child(1){transform:rotate(-2deg)}
+.none b{display:block;font:400 30px/1.2 Rakkas,serif}
+/* months */
+#year{background:#b9462f;color:#fff}
+#months{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.mon{min-height:136px;padding:14px;background:var(--c);color:var(--ink);display:flex;flex-direction:column;gap:6px;align-items:start}
+.mon.now{background:#fffdf7;box-shadow:inset 0 0 0 5px #ffd93b}
+.mon header{display:flex;justify-content:space-between;align-items:center;width:100%}
+.mon h3{margin:0;font:400 25px/1.1 Rakkas,serif}
+.mon.past h3{text-decoration:line-through 2px}
+.add{width:44px;height:44px;margin:-8px;font-size:26px;line-height:1;border-radius:50%}.add:hover{background:#0002}
+.chip{min-height:36px;padding:4px 12px;border-radius:18px;background:var(--ink);color:#fff;font-size:14px;text-align:start;max-width:100%;overflow-wrap:anywhere}
+.chip.ok{background:#256a31}
+/* wins */
+#wins{background:#f6c6d3}
+#wf{display:flex;flex-wrap:wrap;gap:10px}#wf input{flex:1 1 240px}
+input[type=text],textarea,select{width:100%;min-height:48px;padding:10px 16px;border:2px solid #1d241655;border-radius:14px;background:#fff;color:var(--ink);font-size:16px}
+#wl{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px 26px}
+#wl li{display:flex;gap:12px;align-items:center;border-bottom:2px solid #1d241626;padding:6px 0;overflow-wrap:anywhere}
+#wl svg{flex:none;width:34px}#wl div{flex:1}#wl small{display:block;font-size:13px}
+.x{width:44px;height:44px;border-radius:50%;font-size:22px;flex:none}.x:hover{background:#0002}
+/* letter */
+#letter{background:var(--violet);color:#fff}
+#letter .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(24px,5vw,70px);align-items:center}
+#letter textarea{min-height:230px;border:0;border-radius:4px;line-height:36px;padding:8px 20px;background:#fffdf7 repeating-linear-gradient(#0000 0 35px,#4b3a8c2e 35px 36px) 0 8px;margin-bottom:12px}
+.env{position:relative;aspect-ratio:1.6;background:#fff4e0;border-radius:6px;overflow:hidden;color:var(--ink);display:grid;place-items:end center;padding:0 16px 7%;text-align:center}
+.env svg{position:absolute;inset:0;width:100%;height:100%}.env b{position:relative}
+#open{white-space:pre-wrap;background:#fffdf7;color:var(--ink);padding:24px;border-radius:4px;overflow-wrap:anywhere}
+/* dialogs */
+dialog{border:0;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);border-radius:20px;background:var(--paper);color:var(--ink);overscroll-behavior:contain}
+dialog::backdrop{background:#0b1238b3}
+dialog form{padding:20px;display:grid;gap:16px}
+dialog h2{font-size:34px}
+.dh{display:flex;justify-content:space-between;align-items:center}
+.f>span,legend{display:block;font-weight:600;margin-bottom:6px;padding:0}
+fieldset{border:0;margin:0;padding:0}
+.pick{display:flex;flex-wrap:wrap;gap:8px}
+.pick button{min-height:44px;padding:4px 15px;border-radius:99px;background:#1d241612}
+.pick button:hover{background:#1d241626}
+.pick [aria-pressed=true]{background:var(--ink);color:#fff}
+.step{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.step input[type=checkbox]{width:28px;height:28px;flex:none;accent-color:#35813f;margin:0}
+#dimg img{width:100%;max-height:240px;object-fit:cover;border-radius:12px;display:block;margin-bottom:8px}
+.sheetbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+dialog .btn.line:hover{background:#0001}
+#toast{position:fixed;inset:auto 16px 20px;margin:auto;width:fit-content;max-width:min(520px,calc(100% - 32px));background:#1d2416;color:#fff;border-radius:18px;padding:12px 20px;display:flex;gap:16px;align-items:center;z-index:50;border:0}
+#toast[hidden],[hidden]{display:none!important}
+#toast button{color:#ffd93b;font-weight:600;min-height:32px;flex:none}
+@media(max-width:720px){
+ #packs{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pack canvas{height:120px}
+ #months{grid-template-columns:repeat(2,minmax(0,1fr))}.mon{padding:12px;min-height:112px}
+ #letter .in{grid-template-columns:minmax(0,1fr)}
+ .none{gap:8px}.none button{min-height:150px;padding:8px;font-size:14px}.none b{font-size:24px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<section id="hero">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div id="top">
+    <h1>روضة ٢٠٢٧</h1>
+    <p id="left"></p>
+    <button id="word" type="button">اختاري كلمة سنتك</button>
+  </div>
+  <div id="spots"></div>
+</section>
+<div id="ctl">
+  <label><span id="clock"></span><input id="hour" type="range" min="0" max="24" step="0.1" aria-label="ساعة اليوم في السماء"></label>
+  <div class="row">
+    <button class="btn line" id="nowb" type="button" hidden>رجّعيها للحين</button>
+    <button class="btn line" id="wall-b" type="button" hidden>خلفية للجوال</button>
+    <button class="btn" id="rain" type="button">مطّري الروضة</button>
+    <button class="btn hot" id="new" type="button">ازرعي حلم</button>
+  </div>
+</div>
+
+<section class="band" id="seeds">
+  <div class="head"><div><h2>وش ودّك تزرعين؟</h2><p>كل جانب من حياتك له زهرة. اختاري بذرة، اكتبي حلمك، وكل خطوة تخلصينها تكبّرها.</p></div></div>
+  <div id="packs"></div>
+</section>
+
+<section class="band" id="board">
+  <div class="head"><div><h2>لوحتي</h2><p id="hint">صور وكلمات وأحلام. اسحبي أي بطاقة ورتّبيها، وبالجوال اضغطي عليها مطوّل ثم اسحبي.</p></div>
+  <div class="row"><button class="btn" id="addp" type="button">صورة</button><button class="btn" id="addw" type="button">كلمة</button><button class="btn hot" id="addd" type="button">حلم</button></div></div>
+  <div id="wall"></div>
+  <input type="file" id="file" accept="image/*" hidden>
+</section>
+
+<section class="band" id="year">
+  <div class="head"><div><h2>متى تزهر؟</h2><p>وزّعي أحلامك على السنة، عشان ما تتكدس كلها بديسمبر.</p></div></div>
+  <div id="months"></div>
+</section>
+
+<section class="band" id="wins">
+  <div class="head"><div><h2>كل شي حلو يصير فراشة</h2><p>سجّلي أي إنجاز أو لحظة حلوة مهما كانت صغيرة، وتطير لك فراشة بالروضة.</p></div><p class="big" id="wn" style="font-size:40px"></p></div>
+  <form id="wf"><input type="text" id="wt" maxlength="160" aria-label="الشي الحلو اللي صار" placeholder="وش الشي الحلو اللي صار اليوم؟" autocomplete="off"><button class="btn hot">طيّريها</button></form>
+  <ul id="wl"></ul>
+  <button class="btn line" id="more" type="button" hidden style="margin-top:16px">شوفي الكل</button>
+</section>
+
+<section class="band" id="letter"><div class="in">
+  <div><h2>رسالة لك بآخر السنة</h2><p style="margin-top:10px" id="lp">اكتبي لنفسك: وش تتمنين تكونين حققتي؟ وش ودّك تذكّرين نفسك فيه؟ تنختم اليوم وتنفتح ٣١ ديسمبر ٢٠٢٧.</p></div>
+  <div id="lbox">
+    <form id="lf"><textarea id="lt" maxlength="6000" aria-label="الرسالة" placeholder="يا أنا…"></textarea><button class="btn">اختميها</button></form>
+    <div id="sealed" hidden><div class="env"><svg viewBox="0 0 160 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100 62 48h36l62 52z" fill="#f3dfbd"/><path d="M0 0h160L86 60q-6 5-12 0z" fill="#e9cfa2"/><path d="M0 0h160L86 56q-6 5-12 0z" fill="#fbead0"/><circle cx="80" cy="53" r="11" fill="#b81d17"/><circle cx="80" cy="52" r="8.5" fill="#d92b23"/><g fill="#ffd0c4"><circle cx="80" cy="48.5" r="2.3"/><circle cx="83.3" cy="51" r="2.3"/><circle cx="82" cy="54.8" r="2.3"/><circle cx="78" cy="54.800" r="2.3"/><circle cx="76.700" cy="51" r="2.3"/></g></svg><b id="ltxt"></b></div><button class="btn line" id="unseal" type="button" style="margin-top:14px">افتحيها وعدّليها</button></div>
+    <div id="open" hidden></div>
+  </div>
+</div></section>
+
+<dialog id="dd" aria-labelledby="dt"><form id="df" method="dialog">
+  <div class="dh"><h2 id="dt">حلم جديد</h2><button type="button" class="x" id="dx" aria-label="إغلاق">×</button></div>
+  <label class="f"><span>وش الحلم؟</span><input type="text" id="d-title" maxlength="90" autocomplete="off"></label>
+  <div class="pick" id="sug" aria-label="أفكار"></div>
+  <fieldset><legend>زهرته</legend><div class="pick" id="d-area"></div></fieldset>
+  <label class="f"><span>ليش يهمك؟</span><textarea id="d-why" maxlength="400" rows="2" placeholder="تطلع لك هالجملة لا مطّرتي الروضة"></textarea></label>
+  <label class="f"><span>متى ودّك يزهر؟</span><select id="d-month"></select></label>
+  <fieldset><legend>خطواته</legend><div id="steps"></div><button type="button" class="btn line" id="addstep">خطوة جديدة</button></fieldset>
+  <fieldset><legend>صورته</legend><div id="dimg"></div><div class="row"><button type="button" class="btn line" id="dpic">اختاري صورة</button><button type="button" class="btn line" id="dnop">شيلي الصورة</button></div></fieldset>
+  <div class="sheetbar"><button class="btn hot" id="dsave">ازرعيه</button><div class="row" id="dex"><button type="button" class="btn line" id="ddone">تحقق!</button><button type="button" class="btn line" id="ddel">احذفيه</button></div></div>
+</form></dialog>
+
+<dialog id="wd" aria-labelledby="wdt"><form id="wdf" method="dialog">
+  <div class="dh"><h2 id="wdt"></h2><button type="button" class="x" id="wdx" aria-label="إغلاق">×</button></div>
+  <input type="text" id="wi" maxlength="40" aria-labelledby="wdt" autocomplete="off">
+  <div class="pick" id="ws"></div>
+  <div class="sheetbar"><button class="btn hot">حفظ</button><button type="button" class="btn line" id="wdel">احذفيها</button></div>
+</form></dialog>
+<dialog id="pd" aria-label="الصورة"><form method="dialog"><img id="pimg" alt="صورة من لوحتك" style="width:100%;max-height:65vh;object-fit:contain"><div class="sheetbar"><button class="btn">إغلاق</button><button type="button" class="btn line" id="pdel">احذفيها</button></div></form></dialog>
+<div id="toast" role="status" hidden><span></span><button type="button" hidden></button></div>
+
+<script src="garden.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
